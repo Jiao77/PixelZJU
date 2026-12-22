@@ -28,9 +28,22 @@ export function rooftop(b,box){
   if(b.n==='大食堂'){
     const add=at(x,z,.168)
     add(-14,.72,-4,53,1.5,51,'#656f72')
-    for(let j=-2;j<=2;j++)add(-14,1.6,j*9.4-4,51,1,5.55,'#b8c5bc')
+    for(let j=-2;j<=2;j++){
+      const v=j*9.4-4
+      add(-14,1.6,v,51,1,5.55,'#b8c5bc')
+      add(-14,2.13,v,50,.27,3.9,'#dde1ca')
+      for(let i=-3;i<=3;i++)add(-14+i*7.2,2.31,v,.23,.18,5.4,'#8c9d99')
+    }
     add(34,.8,-4,35,2,51,'#a9b1ac')
-    for(const j of [-1,1])add(34,2.15,j*10.5-4,17,.85,16,glass)
+    for(const j of [-1,1]){
+      const v=j*10.5-4
+      add(34,2.02,v,18,.73,17,'#526a73')
+      add(34,2.48,v,17,.85,16,glass)
+      for(let i=-2;i<=2;i++){
+        add(34+i*4.25,2.95,v,.26,.31,16.55,'#e7e4cd')
+        add(34,2.96,v+i*4,17.55,.26,.26,'#c9d8cb')
+      }
+    }
     return true
   }
   return false

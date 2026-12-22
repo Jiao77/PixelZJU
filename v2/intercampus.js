@@ -6,7 +6,7 @@ import {music} from './audio.js'
 
 // 站号取自浙大智慧交通。乘客在路肩落脚，车辆沿相邻车道放置。
 function stop(id,name,x,z,angle,offset,alias=[]){
-  return {id,name,x,z,angle,offset,alias,kind:'coach',yaw:angle-Math.PI/2,zoom:.49}
+  return {id,name,x,z,angle,offset,alias,kind:'coach',yaw:angle+Math.PI,zoom:.49}
 }
 export const outbound=[
   stop(1001,'生活区',1464.5,585,.16,5,['云峰西侧','紫云']),
@@ -22,14 +22,15 @@ export const inbound=[
   stop(23423,'段永平教学楼',1008,772,2.026,4.8,['北教学区']),
   stop(1101,'东生活区',1701.8,532,-2.974,4.3)
 ].map(s=>({...s,drop:true}))
-export const dorm={...stop(2001,'四舍南侧',1512,842,-2.96,4.6,['4舍南侧','四舍','玉泉']),yaw:1.29}
+export const dorm=stop(2001,'四舍南侧',1512,842,-2.96,4.6,['4舍南侧','四舍','玉泉'])
 export const stopsFor=yq=>yq?[dorm]:[...outbound,...inbound]
 export const stopTitle=s=>s.name+' · '+(s.drop?'下车点':'校车站')
 
 function board(text,bg,fg,w,h){
-  const c=canvas(288,64)
+  const c=canvas(576,128)
+  c.scale(2,2)
   c.fillStyle=bg;c.fillRect(0,0,288,64)
-  c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.font='bold 37px Pixel,sans-serif'
+  c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.font='bold 37px system-ui,sans-serif'
   c.fillText(text,144,34,264)
   return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture(c)}))
 }
@@ -41,14 +42,15 @@ export function platforms(scene,{box},stops,yq){
     const sign=new T.Group()
     scene.add(sign)
     sign.position.set(x,0,z);sign.rotation.y=a
-    const c=canvas(296,116)
+    const c=canvas(592,232)
+    c.scale(2,2)
     c.fillStyle=ink;c.fillRect(0,0,296,116)
     c.fillStyle=cream;c.fillRect(5,5,286,106)
     c.fillStyle=s.drop?'#506985':blue;c.fillRect(5,5,286,49)
     c.drawImage(sticker({kind:'bus',color:'#19b59c'}),17,7,44,41)
-    c.fillStyle='white';c.textAlign='center';c.font='bold 27px Pixel,sans-serif'
+    c.fillStyle='white';c.textAlign='center';c.font='bold 27px system-ui,sans-serif'
     c.fillText(s.drop?'校车 · 下车点':'校车 → '+(yq?'紫金港':'玉泉'),170,40)
-    c.fillStyle=ink;c.font='bold 35px Pixel,sans-serif';c.fillText(s.name,148,96,266)
+    c.fillStyle=ink;c.font='bold 35px system-ui,sans-serif';c.fillText(s.name,148,96,266)
     const sprite=new T.Sprite(new T.SpriteMaterial({map:texture(c)}))
     sprite.position.set(-.7,5.2,3.6);sprite.scale.set(5.4,2.12,1)
     sign.add(sprite)

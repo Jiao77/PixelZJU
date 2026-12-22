@@ -4,16 +4,20 @@ import {WebSocket,WebSocketServer} from 'ws'
 
 const phrases=new Set(['','我在这里！','等我一下','一起看猫','去大食堂吧','来张合影！','出发！'])
 const inRange=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b
+const validName=s=>typeof s==='string'&&s.trim().length>0&&[...s].length<=8&&!/[\p{Cc}\p{Cf}]/u.test(s)
 
 // 只转发游戏协议内的状态，避免陌生字段、任意聊天内容或异常坐标进入其他客户端。
 function pose(p,room){
-  if(!p||typeof p.name!=='string'||!p.name.trim()||[...p.name].length>8||
-     /[\p{Cc}\p{Cf}]/u.test(p.name)||(room==='campus'&&!/^小鱼\d{4}$/.test(p.name)))return null
-  const {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq,yq=false}=p
+  if(!p||!validName(p.name)||(room==='campus'&&!/^小鱼\d{4}$/.test(p.name)))return null
+  const {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq,yq=false,alias,gender,color}=p
+  if(alias!==undefined&&(room!=='campus'||!validName(alias))||
+     gender!==undefined&&gender!=='male'&&gender!=='female'||
+     color!==undefined&&(typeof color!=='string'||!/^#[\da-f]{6}$/i.test(color)))return null
   if(!inRange(x,0,2700)||!inRange(y,-2,65)||!inRange(z,0,2220)||!Number.isFinite(yaw)||
      !Number.isInteger(look)||!inRange(look,0,7)||!Number.isSafeInteger(seq)||
      !phrases.has(emote)||![moving,sprint,air,ride,bus,yq].every(v=>typeof v==='boolean'))return null
-  return {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq,...(yq&&{yq})}
+  return {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq,...(yq&&{yq}),
+    ...(alias&&{alias:alias.trim()}),...(gender&&{gender}),...(color&&{color})}
 }
 
 function acceptsGzip(header=''){
@@ -154,8 +158,13 @@ export function gameServer({html,origin}){
         const peers=[...members].filter(p=>p.player&&p.readyState===WebSocket.OPEN).map(p=>p.player)
         ws.send(JSON.stringify({type:'welcome',id,peers}))
       }
+      const last=ws.player?.state
       ws.player={id,state}
-      if(first||room!=='campus')broadcast({type:'state',id,state})
+      // 换装或改名才发完整快照，普通移动仍按距离分批；清除未发完的旧坐标。
+      if(first||room!=='campus'||last.alias!==state.alias||last.gender!==state.gender||last.color!==state.color){
+        moving.delete(ws)
+        broadcast({type:'state',id,state})
+      }
       else {
         ws.motion=pack(ws.player)
         ws.tick=step+1

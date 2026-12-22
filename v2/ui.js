@@ -99,7 +99,8 @@ function line(words,cls=''){
 }
 export function HUD(player,control){
   const c=$('#mini').getContext('2d'),area=$('#area'),act=$('#act')
-  c.imageSmoothingEnabled=false
+  c.canvas.width=320;c.canvas.height=272
+  c.scale(2,2)
   $('#travel i').append(sticker({kind:'bus',color:'#1389a2'}))
   document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon))
   let world,atlas,places,stamps,storageKey,found,notebook
@@ -317,7 +318,7 @@ export function HUD(player,control){
     line('按 Y 或点左上角的校车，直接传送到另一校区的大门，也可以乘坐校际班车。地图搜「校车」可找站，靠近上车站按 F。两校区各有六枚印章。')
     if(!document.body.hasAttribute('data-offline')){
       line(window.claude?'这个试玩页的公共校园只在本机开放。另开一个窗口就能一起玩，也可以在两个窗口输入相同的六位房号。':'打开游戏自动进入公共校园，使用随机昵称。按 U 可以创建房间，复制邀请链接发给朋友。知道房号的人都可以加入。')
-      line('按 U 换装、查看伙伴或跨校会合，按 1 到 6 打招呼。同校区的伙伴可以在地图上找到，靠近后按 P 拍合影。两人同时到达地标附近，就能点亮双人足迹。')
+      line('按 U 改昵称、选性别和外套颜色，按 1 到 6 打招呼。按 M 打开地图，点「玩家」查找伙伴或跨校会合。靠近后按 P 拍合影，两人同时到达地标附近就能点亮双人足迹。')
     }
     line('按 M 打开地图，点地面、地标或搜索结果预览路线，再选「走到这里」或「骑到这里」。小鱼会沿金色箭头自动前进。按 B 切换骑行，按住 Shift 加速。按任一 WASD、方向键、Esc，推动摇杆或点击剩余距离，都能停止自动寻路。')
     line('道路吸附默认开启。靠近道路，单按 W、A、S、D 或方向键就能沿路走，松手即停。路口保持原键优先直行，换成薄荷色路标上的键可转弯。双键斜走、摇杆都能自由离开道路。按 X 开关吸附。')

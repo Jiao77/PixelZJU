@@ -3,10 +3,11 @@ import {avatar} from './avatar.js'
 
 // 与 avatar 的八种外套同色。
 export const colors=['#2476ed','#fd605d','#15a997','#ffa018','#b280fc','#3577b9','#ff85a1','#88bf56']
+export const coat=p=>p.color||colors[p.look]
 const navy='#1d3751',cream='#fff8da'
 
 // 名牌和短句合成一张透明贴图，随场景一起拍进明信片。
-function badge(name,look,speech){
+function badge(name,color,speech){
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
   const font='30px Pixel,sans-serif'
   c.font=font
@@ -21,7 +22,7 @@ function badge(name,look,speech){
   }
   const x=Math.floor((w-tag)/2)
   panel(x,top,tag,23,navy)
-  rect(x+6,top+7,9,9,colors[look]);rect(x+7,top+8,3,2,cream)
+  rect(x+6,top+7,9,9,color);rect(x+7,top+8,3,2,cream)
   for(let j=0;j<3;j++)rect(w/2-5+j*2,top+23+j*2,10-j*4,2,navy)
   c.fillStyle=cream;c.fillText(name,x+20,top+12)
   if(speech){
@@ -32,7 +33,7 @@ function badge(name,look,speech){
   }
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
-  map.magFilter=T.NearestFilter
+  map.magFilter=T.LinearFilter
   const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}))
   sprite.center.set(.5,0);sprite.renderOrder=1000
   return {sprite,w,h,name,speech}
@@ -76,7 +77,7 @@ export function classmates(scene){
         p.from.copy(p.at)
         p.elapsed=p.at.distanceToSquared(a)>256?.25:0
       }
-      if(p.look!==a.look){release(p);p.look=a.look}
+      if(p.peer&&(p.peer.look!==a.look||p.peer.gender!==a.gender||p.peer.color!==a.color))release(p)
       if(p.seq!==a.seq||!a.emote&&p.words){
         p.seq=a.seq
         p.words=Array.from(a.emote).slice(0,12).join('')
@@ -125,7 +126,7 @@ export function classmates(scene){
       point.copy(p.at)
       if(!a.bus){
         if(!p.model){
-          p.model=avatar(a.look)
+          p.model=avatar(a.look,a.gender,a.color)
           p.model.scale.setScalar(1.12)
           scene.add(p.model)
         }
@@ -154,7 +155,7 @@ export function classmates(scene){
       const words=p.ttl>0?p.words:'',name=a.name+(a.bus?' · 乘车中':'')
       if(!p.tag||p.tag.name!==name||p.tag.speech!==words){
         removeBadge(p)
-        p.tag=badge(name,a.look,words)
+        p.tag=badge(name,coat(a),words)
         scene.add(p.tag.sprite)
       }
       const {sprite,w:width,h:height}=p.tag
@@ -184,7 +185,7 @@ export function classmates(scene){
       const x=Math.round((peer.x-xx)/2),y=Math.round((peer.z-zz)/2)
       if(x<0||x>=160||y<0||y>=136)continue
       ctx.fillStyle=navy;ctx.fillRect(x-2,y-2,5,5)
-      ctx.fillStyle=colors[peer.look];ctx.fillRect(x-1,y-1,3,3)
+      ctx.fillStyle=coat(peer);ctx.fillRect(x-1,y-1,3,3)
     }
     const entries=members.size>=10?nearby:members.values()
     for(const {at,peer} of entries){
@@ -206,7 +207,7 @@ export function classmates(scene){
       dots.push({x,y,r:10})
       ctx.fillStyle=navy;ctx.fillRect(x-5,y-3,11,7);ctx.fillRect(x-3,y-5,7,11)
       ctx.fillStyle=cream;ctx.fillRect(x-3,y-3,7,7)
-      ctx.fillStyle=colors[peer.look];ctx.fillRect(x-2,y-2,5,5)
+      ctx.fillStyle=coat(peer);ctx.fillRect(x-2,y-2,5,5)
     }
     ctx.restore()
   }

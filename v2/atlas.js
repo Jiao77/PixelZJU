@@ -1,6 +1,6 @@
 import {yuquanPoints,yuquanDistricts} from './yuquan.js'
 import {stopTitle} from './intercampus.js'
-import {colors} from './peers.js'
+import {coat} from './peers.js'
 
 const ink='#20344b', paper='#fffbe7'
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
@@ -127,6 +127,11 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
   const select=$('select'), routeInfo=$('.atlas-route-info'), nav=$('.atlas-nav')
   const walk=$('.nav-walk'),bike=$('.nav-bike'),note=$('.nav-note')
   const tabs=[...$('.atlas-tabs').children], [plus,minus,locate]=$('.atlas-zoom').children
+  const players=document.createElement('button')
+  players.className='atlas-players'
+  players.title='查看其他玩家的位置'
+  players.setAttribute('aria-pressed','false')
+  if(!document.body.hasAttribute('data-offline'))$('.atlas-tabs').append(players)
   if(yq){tabs[1].textContent='教学区';tabs[2].textContent='生活区'}
   const items=locationIndex(places,outlines,points,stops)
   const pins=places.map((p,i)=>{
@@ -139,6 +144,8 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
     return btn
   })
   const friends=new Map()
+  const rows=new Map()
+  let locating=false,tracked=null
   let W=0,H=0,scale=1,base=1,cx=1350,cz=1110,area=0
   let chosen=route,selected=null,preview=null,hover=null,frame=0
   // 临时选点覆盖地图上的线条，只有确认出发或结束导航才修改游戏状态。
@@ -158,10 +165,12 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
     hint.textContent=place?'目的地 · '+place:compact()?'双指缩放 · 点选目的地 · 金色为已盖章':'拖动平移 · 滚轮缩放 · 点击建筑或地面预览路线 · 金色为已盖章'
   }
   function center(x,z,s,region=-1){
+    rows.get(tracked)?.classList.remove('active')
+    tracked=null
     scale=clamp(s,base,4)
     cx=clamp(x,0,atlas.width);cz=clamp(z,0,atlas.height)
     area=region
-    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===area)))
+    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(!locating&&i===area)))
     plus.disabled=scale>=4
     minus.disabled=scale<=base+.0001
     hover=null
@@ -204,7 +213,7 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
     if(next===base)showArea(0)
     else center(wx-(x-W/2)/next,wz-(y-H/2)/next,next)
   }
-  tabs.forEach((t,i)=>t.onclick=()=>showArea(i))
+  tabs.forEach((t,i)=>t.onclick=()=>{if(locating)togglePlayers();showArea(i)})
   plus.onclick=()=>zoom(1.65)
   minus.onclick=()=>zoom(1/1.65)
   locate.onclick=()=>center(player.x,player.z,Math.max(scale,1.1))
@@ -254,6 +263,7 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
       .sort((a,b)=>a[1]-b[1]).map(([t])=>t)
   }
   function resultList(){
+    if(locating){playerList();side.classList.add('searching');return}
     const query=search.value.trim(),results=matches(query)
     side.classList.toggle('searching',!!query)
     for(const btn of $('.atlas-shortcuts').children)btn.setAttribute('aria-pressed',String(query===btn.textContent))
@@ -292,15 +302,88 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
     }
     list.scrollTop=0
   }
+  // 玩家名单按连接编号更新。重名、同坐标或标签放不下时，也能分别定位和会合。
+  function playerList(){
+    const q=search.value.trim().toLowerCase()
+    const ids=new Set()
+    for(const p of team.all){
+      if(!p.name.toLowerCase().includes(q))continue
+      ids.add(p.id)
+      let row=rows.get(p.id)
+      if(!row){
+        row=document.createElement('div')
+        row.className='atlas-item playerRow'
+        row.innerHTML='<button class="atlas-find"><i></i><b></b><small></small></button><button class="atlas-go"></button>'
+        row.firstChild.onclick=()=>{
+          const mate=row.peer
+          search.blur();side.classList.remove('searching')
+          selected=preview=null;routeState()
+          center(mate.x,mate.z,Math.max(1.25,scale))
+          tracked=mate.id
+          playerList()
+        }
+        row.lastChild.onclick=()=>{
+          const error=team.meet(row.peer)
+          if(error)hint.textContent=error
+        }
+        rows.set(p.id,row);list.append(row)
+      }
+      const away=p.yq!==yq,previous=row.peer
+      row.peer=p
+      row.classList.toggle('active',p.id===tracked)
+      if(!previous||coat(previous)!==coat(p))row.querySelector('i').style.background=coat(p)
+      if(previous?.name!==p.name||previous.yq!==p.yq){
+        row.querySelector('b').textContent=p.name
+        row.firstChild.disabled=away
+        row.firstChild.title=away?'在另一校区':('在地图上定位'+p.name)
+        row.lastChild.textContent=away?'跨校会合':'会合'
+      }
+      const place=(p.yq?'玉泉':'紫金港')+(away?'':' · '+Math.round(Math.hypot(p.x-player.x,p.z-player.z))+' 米')
+      if(place!==row.place){row.querySelector('small').textContent=place;row.place=place}
+    }
+    for(const [id,row] of rows)if(!ids.has(id)){row.remove();rows.delete(id)}
+    $('.atlas-heading span').textContent='点昵称定位'
+    $('.atlas-count').textContent='同校区 '+team.peers.length+' 人'
+    if(!rows.size){
+      const empty=document.createElement('span')
+      empty.className='atlas-empty'
+      empty.textContent=q?'没有找到这位玩家。':'还没有其他玩家。按 U 邀请伙伴。'
+      list.replaceChildren(empty)
+    }else $('.atlas-empty')?.remove()
+  }
+  function togglePlayers(){
+    locating=!locating
+    players.setAttribute('aria-pressed',locating)
+    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(!locating&&i===area)))
+    search.placeholder=locating?'搜玩家昵称':'搜楼宇、校门、校车'
+    search.setAttribute('aria-label',locating?'搜索玩家昵称':'搜索楼宇、校门、校车')
+    search.value='';list.replaceChildren();rows.clear()
+    $('.atlas-shortcuts').hidden=locating
+    tracked=null
+    resultList();update()
+  }
+  players.onclick=togglePlayers
+  function refreshPlayers(){
+    players.textContent='玩家 '+team.all.length
+    if(tracked!==null){
+      const mate=team.peers.find(p=>p.id===tracked)
+      if(mate){cx=mate.x;cz=mate.z}
+      else tracked=null
+    }
+    if(locating)playerList()
+    update()
+  }
+  refreshPlayers()
   search.oninput=resultList
   for(const btn of $('.atlas-shortcuts').children)btn.onclick=()=>{
     search.value=search.value===btn.textContent?'':btn.textContent
     search.oninput()
   }
-  search.onfocus=()=>side.classList.toggle('searching',!!search.value.trim())
+  search.onfocus=()=>side.classList.toggle('searching',locating||!!search.value.trim())
   search.onkeydown=e=>{
     e.stopPropagation()
     if(e.isComposing)return
+    if(e.key==='Enter'&&locating){e.preventDefault();list.querySelector('.atlas-find:not(:disabled)')?.click();return}
     if(e.key==='Enter'&&list.firstChild?.item){e.preventDefault();focusItem(list.firstChild.item)}
     if(e.key==='Escape'&&search.value){e.preventDefault();search.value='';search.oninput()}
   }
@@ -355,15 +438,28 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
       ctx.font='bold 14px Pixel,sans-serif';ctx.fillStyle=paper;ctx.fillText(t,x,y)
     }
   }
+  // 只缓存屏幕范围的底图，伙伴移动和鼠标经过建筑时仅重画上层标注。
+  const terrain=document.createElement('canvas'),baseCtx=terrain.getContext('2d')
+  let lastView=''
   function paint(){
     frame=0
     if(!W||!H||!root.isConnected)return
     ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
-    ctx.fillStyle='#d6dcba';ctx.fillRect(0,0,W,H)
+    const view=[W,H,canvas.width,canvas.height,cx,cz,scale].join(',')
+    if(view!==lastView){
+      lastView=view
+      if(terrain.width!==canvas.width||terrain.height!==canvas.height){
+        terrain.width=canvas.width;terrain.height=canvas.height
+      }
+      baseCtx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
+      baseCtx.fillStyle='#d6dcba';baseCtx.fillRect(0,0,W,H)
+      baseCtx.translate(X(0),Y(0));baseCtx.scale(scale,scale)
+      if(scale*canvas.width/W>.78)world.drawAtlas(baseCtx)
+      else baseCtx.drawImage(atlas,0,0)
+    }
+    ctx.drawImage(terrain,0,0,W,H)
     ctx.save()
     ctx.translate(X(0),Y(0));ctx.scale(scale,scale)
-    ctx.imageSmoothingEnabled=scale<1
-    ctx.drawImage(atlas,0,0)
     ctx.save()
     ctx.beginPath();ctx.rect(-atlas.width*2,-atlas.height*2,atlas.width*5,atlas.height*5)
     for(const r of data.border){
@@ -408,7 +504,7 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
       if(x<0||x>W||y<0||y>H)return
       const major=kind==='district',street=kind==='road'
       const size=major?(compactView?12:15):street?(compactView?11:12):(compactView?12:13)
-      ctx.font=(street?'':'bold ')+size+'px Pixel,sans-serif'
+      ctx.font=(street?'':'bold ')+size+'px system-ui,sans-serif'
       const w=ctx.measureText(text).width+8,h=size+7,co=Math.abs(Math.cos(angle)),si=Math.abs(Math.sin(angle))
       if(!reserve(x,y,w*co+h*si,h*co+w*si))return
       ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(angle)
@@ -431,7 +527,7 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
     let marked=team.peers
     if(marked.length>=10){
       // 拥挤时只给可见范围内近处的同学挂名牌，其他人以可点选的衣服色块显示。
-      const range=p=>(p.x-player.x)**2+(p.z-player.z)**2
+      const range=p=>p.id===tracked?-1:(p.x-player.x)**2+(p.z-player.z)**2
       const candidates=marked.filter(p=>X(p.x)>=0&&X(p.x)<=W&&Y(p.z)>=0&&Y(p.z)<=H)
       candidates.sort((a,b)=>range(a)-range(b))
       marked=[]
@@ -441,7 +537,7 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
           marked.push(p)
         }else{
           ctx.fillStyle=ink;ctx.fillRect(x-4,y-4,9,9)
-          ctx.fillStyle=colors[p.look];ctx.fillRect(x-3,y-3,7,7)
+          ctx.fillStyle=coat(p);ctx.fillRect(x-3,y-3,7,7)
         }
       }
     }
@@ -456,16 +552,23 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
         friends.set(mate.id,b);box.append(b)
       }
       if(b.mate?.name!==mate.name)b.textContent=mate.name
-      if(b.mate?.look!==mate.look)b.style.setProperty('--coat',colors[mate.look])
+      if(!b.mate||coat(b.mate)!==coat(mate))b.style.setProperty('--coat',coat(mate))
+      b.classList.toggle('tracked',mate.id===tracked)
       if(b.mate!==mate)b.title='去找'+mate.name+' · '+Math.round(Math.hypot(mate.x-player.x,mate.z-player.z))+' 米'
       b.mate=mate
     }
     // 集章点和伙伴共用图钉避让规则。
-    const dot=(x,y)=>{
-      ctx.fillStyle=ink;ctx.fillRect(x-4,y-4,8,8)
-      ctx.fillStyle='#fff2c7';ctx.fillRect(x-2,y-2,4,4)
+    const dot=(x,y,mate)=>{
+      if(mate&&mate.id===tracked){
+        ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2)
+        ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.stroke()
+        ctx.strokeStyle='#ffdc65';ctx.lineWidth=3;ctx.stroke()
+      }
+      ctx.fillStyle=ink;ctx.fillRect(x-5,y-5,10,10)
+      ctx.fillStyle=mate?coat(mate):'#fff2c7';ctx.fillRect(x-3,y-3,6,6)
     }
-    for(const btn of [...pins,...friends.values()]){
+    const mates=[...friends.values()].sort((a,b)=>Number(b.mate.id===tracked)-Number(a.mate.id===tracked))
+    for(const btn of [...mates,...pins]){
       const p=btn.mate||places[pins.indexOf(btn)]
       const x=Math.round(X(p.x)),y=Math.round(Y(p.z))
       btn.hidden=x<0||x>W||y<0||y>H
@@ -483,7 +586,7 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b)
         ctx.strokeStyle=ink;ctx.lineWidth=2.5;ctx.stroke()
       }else btn.hidden=true
-      dot(x,y)
+      dot(x,y,btn.mate)
     }
     if(scale>=.6)caption('我的位置',px,py+28,'district')
     for(const s of stops){
@@ -576,13 +679,11 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
     if(!pointers.delete(e.pointerId)||dragged)return
     const [x,z]=from(...coords(e))
     if(x<0||z<0||x>atlas.width||z>atlas.height)return
+    const mate=team.peers.find(p=>Math.hypot(x-p.x,z-p.z)*scale<=6)
+    if(mate)return focusItem({x:mate.x,z:mate.z,name:mate.name+'的位置'})
     for(const [i,p] of places.entries())if(Math.hypot(x-p.x,z-p.z)*scale<8)return focusItem(items[i])
     const s=stops.find(s=>(!s.drop||scale>=.66)&&Math.hypot(x-s.x,z-s.z)*scale<10)
     if(s)return focusItem(items.find(t=>t.stop===s))
-    if(team.peers.length>=10){
-      const mate=team.peers.find(p=>Math.hypot(x-p.x,z-p.z)*scale<=6)
-      if(mate)return focusItem({x:mate.x,z:mate.z,name:mate.name+'的位置'})
-    }
     const b=buildingAt(x,z)
     if(b)return focusItem(items.find(t=>t.b===b||t.i!==undefined&&t.name===b.n)||{b,x:b.c[0],z:b.c[1],name:'楼前入口'})
     focusItem({x,z,name:'地图落点'})
@@ -596,11 +697,11 @@ export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,s
   }
   const observer=new ResizeObserver(resize)
   observer.observe(box)
-  content.addEventListener('mates',update)
+  content.addEventListener('mates',refreshPlayers)
   // 弹窗复用时，前一个窗口的 close 事件可能在新地图已打开后才触发。
   const life=new MutationObserver(()=>{
     if(dialog.open&&root.parentNode===content)return
-    content.removeEventListener('mates',update)
+    content.removeEventListener('mates',refreshPlayers)
     observer.disconnect();life.disconnect();cancelAnimationFrame(frame)
   })
   life.observe(content,{childList:true})

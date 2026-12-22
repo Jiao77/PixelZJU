@@ -2,4 +2,4 @@
 html{color-scheme:only light}
 body main#hud{background:transparent!important}
 body{margin:0;background:#98d3fc;color:#203347;font-family:Pixel,sans-serif;touch-action:none;overflow:hidden;user-select:none}
-#game{display:block;width:100vw;height:100dvh;image-rendering:pixelated}
+#game{display:block;width:100vw;height:100dvh;image-rendering:auto}

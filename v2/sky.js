@@ -24,7 +24,7 @@ export function lighting(scene,renderer){
   setHour(0)
   let extent=47
   function update(x,z,d){
-    const span=d<50?47:d<145?180:d<320?430:d<630?780:1540
+    const span=d<39?47:d<66?80:d<108?134:d<176?218:d<320?410:d<630?780:1540
     if(span!==extent){
       extent=span
       Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:4.7*span})

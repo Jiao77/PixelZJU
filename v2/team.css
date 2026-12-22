@@ -18,8 +18,17 @@ body:is(.viewing,.flying) #teamButton{display:none}
 #window[data-type="team"] #roles button.outfit{min-width:0;padding:2px 0 8px;background:#f8ebc8;box-shadow:inset 0 -6px var(--accent);border-color:#e1c895}
 #window[data-type="team"] #roles button[aria-pressed="true"]{background:#a8e6fa;border-color:var(--navy);transform:translateY(-4px);box-shadow:inset 0 -6px var(--accent),0 3px var(--navy)}
 .outfit canvas{display:block;width:100%}
-.nickname,.joinLine,.selfRow,.roomHead,.mate{display:flex;align-items:center;gap:10px}
-.nickname{white-space:nowrap;margin:10px 0}
+.nickname,.joinLine,.fitLine,.roomHead,.mate{display:flex;align-items:center;gap:10px}
+.closet{display:grid;grid-template-columns:106px 1fr;align-items:center;gap:15px;margin-bottom:15px;border-top:2px dashed #d8bd84;padding-top:12px}
+#portrait{display:block;width:100%;transform:scaleY(-1);image-rendering:auto;background:linear-gradient(#b3d88a 0 19%,#d9f2ef 19% 58%,#a7daff);border:2px solid var(--navy);border-radius:4px;box-shadow:0 -3px #c4af7b}
+.nickname,.fitLine{white-space:nowrap;gap:9px}
+.fitLine{margin-top:9px}
+#gender{display:flex;gap:6px;flex:1}
+#gender button{flex:1}
+#window[data-type="team"] #gender button[aria-pressed=true]{background:#205273;color:white}
+#window[data-type="team"] #coatColor{height:34px;padding:2px 4px;cursor:pointer;flex:1}
+#window[data-type="team"] #roomName{padding:6px 8px}
+.profileTip{font-size:14px;color:#446078;margin-top:8px}
 .joinLine{margin-top:12px}
 .campusActions{display:flex;justify-content:center;gap:10px}
 .campusActions:has(button:not([hidden])){margin:12px 0 15px}
@@ -34,10 +43,8 @@ body:is(.viewing,.flying) #teamButton{display:none}
 .roomHead{margin-bottom:10px}
 #roomCode{font-size:26px;letter-spacing:3px;flex:1;user-select:text;color:#124e77}
 #window[data-type="team"] #content #leaveRoom{background:#ffd2be}
-.selfRow{border-top:2px dashed #d8bd84;padding:8px 0 10px}
-.selfRow span{background:#c6eadc;padding:1px 5px;font-size:13px}
-.selfRow small{margin-left:auto}
-.selfRow small,.mate small{font-size:14px;color:#446078}
+.mate small{font-size:14px;color:#446078}
+.joinLine~section{margin-top:12px}
 .mate{padding:7px 0 7px 5px;border-top:2px solid #eddaaa}
 .mate i{width:13px;height:13px;border:2px solid var(--navy)}
 .mate div{flex:1;min-width:0}
@@ -60,10 +67,12 @@ body:is(.viewing,.flying) #teamButton{display:none}
  #roomCode{font-size:21px;letter-spacing:1px}
  #phrases,#steps{font-size:14px;gap:6px}
  #window[data-type="team"] #phrases button{text-align:center;padding:7px 1px}
- .roomHead,.mate,.selfRow,.joinLine{gap:5px}
+ .roomHead,.mate,.fitLine,.nickname,.joinLine{gap:5px}
+ .closet{grid-template-columns:26% minmax(0,1fr);gap:9px}
+ #gender{gap:4px}
  #window[data-type="team"] #content :is(#createRoom,#joinRoom){padding:8px 6px}
  #window[data-type="team"] #joinCode{padding-inline:4px;letter-spacing:1px}
  .mate i{width:9px;height:9px}
- .selfRow small,.mate small{font-size:12px}
+ .profileTip,.mate small{font-size:12px}
 }
-@media(max-width:365px){#phrases,#steps{grid-template-columns:repeat(2,1fr)}.roomHead{flex-wrap:wrap}.selfRow small{max-width:6em}}
+@media(max-width:365px){#phrases,#steps{grid-template-columns:repeat(2,1fr)}.roomHead{flex-wrap:wrap}.closet{grid-template-columns:23% minmax(0,1fr)}}

@@ -72,6 +72,16 @@ try{
     await page.keyboard.press('m')
     await page.waitForSelector('#mapbox .matePin:visible')
   })
+  await timed('从 499 位同校区玩家中定位指定昵称',async()=>{
+    await page.locator('.atlas-players').click()
+    assert.equal(await page.locator('.playerRow').count(),total-1)
+    const name=clients.at(-1).state.name
+    await page.locator('.atlas-search input').fill(name)
+    await page.locator('.playerRow .atlas-find').click()
+    await page.locator('.matePin.tracked').waitFor()
+    assert.equal(await page.locator('.matePin.tracked').textContent(),name)
+    await page.locator('.atlas-players').click()
+  })
   await timed('点选伙伴并展开导航',async()=>{
     await page.locator('#mapbox .matePin:visible').first().click()
     await page.waitForSelector('.atlas-nav .nav-title strong')

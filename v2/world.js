@@ -28,9 +28,9 @@ export function canvas(w,h){
   c.width=w;c.height=h
   return c.getContext('2d')
 }
-export function texture(c){
+export function texture(c,pixel=false){
   const t=new T.CanvasTexture(c.canvas)
-  t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter
+  t.colorSpace=T.SRGBColorSpace;t.magFilter=pixel?T.NearestFilter:T.LinearFilter
   t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4
   return t
 }
@@ -150,7 +150,7 @@ export function build(scene,yq=false){
     if(x>2212&&x<2238&&z>930&&z<956)return false
     return true
   })
-  const {atlas,overview}=landscape(scene,data,yq),batch=voxels(scene,yq)
+  const {atlas,overview,drawAtlas}=landscape(scene,data,yq),batch=voxels(scene,yq)
   const special=yq?yuquanArt(scene,batch,data):buildLandmarks(scene)
   const physical=collision(special,data,yq)
   const architecture=structures(scene,batch,physical,data,yq)
@@ -161,7 +161,7 @@ export function build(scene,yq=false){
   if(!yq)decor.push(picnics(scene,physical),stalls(scene,physical))
   decor.push(avenues(scene,physical,data,yq,stops))
   let night=false
-  return {atlas,...physical,route:trail(scene),lamps:[...batch.lamps,...special.lamps],
+  return {atlas,drawAtlas,...physical,route:trail(scene),lamps:[...batch.lamps,...special.lamps],
     data,yq,places:yq?yuquanPlaces:places,name:yq?'玉泉':'紫金港',stops,
     hour(i){night=i===2;architecture.hour(i);batch.hour(i);for(const group of decor)group.hour(i)},
     update(x,z,d,full=false,foreground){

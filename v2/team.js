@@ -1,11 +1,14 @@
 import {Sprites} from './sprites.js'
-import {classmates,colors} from './peers.js'
+import {classmates,colors,coat} from './peers.js'
 import {openRoom} from './link.js'
 
 const outfits=[0,1,6,3,7,2,4,5]
 const names=['海蓝','珊瑚红','青绿','橘黄','紫藤','湖蓝','樱粉','草绿']
 const words=['我在这里！','等我一下','一起看猫','去大食堂吧','来张合影！','出发！']
 const nickname=s=>typeof s==='string'?Array.from(s.replace(/[\p{Cc}\p{Cf}]/gu,'').trim()).slice(0,8).join(''):''
+const jacket=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)?s:''
+const style=s=>s==='male'||s==='female'?s:''
+const storage='pixelzju.profile.v1'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 function readPeer({id,state:p},publicRoom){
   if(!p||!nickname(p.name)||![p.x,p.y,p.z,p.yaw].every(Number.isFinite)||
@@ -13,7 +16,8 @@ function readPeer({id,state:p},publicRoom){
     p.x<0||p.x>2700||p.z<0||p.z>2220||p.y< -2||p.y>65||
     !Number.isInteger(p.look)||!colors[p.look]||!Number.isSafeInteger(p.seq))return null
   const {x,y,z,yaw,look,seq}=p
-  return {id,name:nickname(p.name),x,y,z,yaw,look,seq,yq:p.yq===true,emote:words.includes(p.emote)?p.emote:'',
+  return {id,name:(publicRoom&&nickname(p.alias))||nickname(p.name),gender:style(p.gender),color:jacket(p.color),
+    x,y,z,yaw,look,seq,yq:p.yq===true,emote:words.includes(p.emote)?p.emote:'',
     ride:p.ride===true,moving:p.moving===true,sprint:p.sprint===true,bus:p.bus===true,air:p.air===true}
 }
 
@@ -36,10 +40,23 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
   const publicName='小鱼'+random(1000,9000)
   const footprints=new Set(),rows=new Map()
   const delays=[1500,5000,12000]
-  let name=publicName,privateName=publicName,look=random(0,8)
+  let saved=null
+  if(!window.claude)try{saved=JSON.parse(localStorage.getItem(storage))}
+  catch(e){if(e.name!=='SecurityError'&&e.name!=='SyntaxError')throw e}
+  let alias=nickname(saved?.alias),privateName=nickname(saved?.privateName)
+  let name=alias||publicName,look=Number.isInteger(saved?.look)&&colors[saved.look]?saved.look:random(0,8)
+  let gender=style(saved?.gender),color=jacket(saved?.color)
   let room='',target='',peers=[],link=null,clock,retryTimer,retries=0,since=0
   let seq=0,emote='',until=0,last='',offline=''
   let local=[]
+  function save(){
+    if(window.claude)return
+    try{localStorage.setItem(storage,JSON.stringify({alias,privateName,look,gender,color}))}
+    catch(e){
+      if(!['QuotaExceededError','SecurityError'].includes(e.name))throw e
+      status('浏览器无法保存，角色设置仅在本次游玩中保留。')
+    }
+  }
   function syncCampus(){
     local=peers.filter(p=>p.yq===control.world.yq)
     models.sync(local)
@@ -91,7 +108,7 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
       if(prev?.z!==p.z)row.dataset.z=p.z
       if(prev?.ride!==p.ride)row.dataset.ride=p.ride
       if(prev?.emote!==p.emote)row.dataset.emote=p.emote
-      if(prev?.look!==p.look)row.querySelector('i').style.background=colors[p.look]
+      if(!prev||coat(prev)!==coat(p))row.querySelector('i').style.background=coat(p)
       if(prev?.name!==p.name)row.querySelector('b').textContent=p.name
       const action=p.bus?'乘车':p.air?'跳跃':p.ride?'骑车':p.moving?p.sprint?'奔跑':'步行':'停留'
       const away=p.yq!==control.world.yq
@@ -134,7 +151,9 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
     }))
   }
   function state(){
-    return {...control.pose(),name,look,emote,seq}
+    // 公共校园的随机编号保持不变，房间内的名字不带回公共校园。
+    return {...control.pose(),name:target===campus?publicName:name,look,emote,seq,
+      ...(target===campus&&alias&&{alias}),...(gender&&{gender}),...(color&&{color})}
   }
   function tick(){
     if(emote&&performance.now()>until)emote=''
@@ -187,7 +206,7 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
     stop()
     if(target!==code)footprints.clear()
     target=code;offline='';retries=0
-    name=valid(code)?privateName:publicName
+    name=(valid(code)?privateName:alias)||publicName
     if(visible())win.close()
     if(!window.claude){
       const url=new URL(location.href)
@@ -200,7 +219,7 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
     else notify('已切换至单人漫游，按 U 可重新联机')
   }
   function begin(){
-    control.dress(look)
+    control.dress(look,gender,color)
     if(document.body.hasAttribute('data-offline'))count()
     else enter(valid(invite)?invite:campus)
   }
@@ -211,19 +230,30 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
     notify('你说 · '+emote,1600)
   }
   function wardrobe(){
+    const picker=$('#coatColor'),buttons=[...$('#gender').children]
+    function display(){
+      picker.value=color||colors[look]
+      for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.gender===gender)
+      for(const b of $('#roles').children)b.setAttribute('aria-pressed',+b.dataset.look===look)
+      control.portrait($('#portrait'),look,gender,color)
+    }
+    function change(){
+      control.dress(look,gender,color)
+      display()
+      save()
+    }
+    for(const b of buttons)b.onclick=()=>{gender=b.dataset.gender;change()}
+    picker.onchange=()=>{color=picker.value;change()}
+    $('#resetCoat').onclick=()=>{color='';change()}
     for(let i=0;i<outfits.length;i++){
       const b=document.createElement('button')
-      b.className='outfit';b.setAttribute('aria-label',names[i]+'外套')
+      b.className='outfit';b.dataset.look=i;b.setAttribute('aria-label',names[i]+'外套')
       b.style.setProperty('--accent',colors[i])
-      b.setAttribute('aria-pressed',i===look)
       b.append(portrait(i))
-      b.onclick=()=>{
-        look=i
-        control.dress(look)
-        for(const item of $('#roles').children)item.setAttribute('aria-pressed',item===b)
-      }
+      b.onclick=()=>{look=i;color='';change()}
       $('#roles').append(b)
     }
+    display()
   }
   async function copy(){
     const box=$('#inviteText')
@@ -247,28 +277,37 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
     box.hidden=false;box.value=text;box.select()
     status('已选中，长按或使用快捷键复制')
   }
+  function rename(){
+    const raw=$('#roomName').value.trim(),value=nickname(raw)
+    if(raw!==value)return status('昵称限 8 个字，请勿使用控制字符。')
+    const custom=value===publicName?'':value
+    if(valid(target))privateName=custom
+    else alias=custom
+    name=value||publicName
+    $('#roomName').value=name
+    count()
+    status(value?'昵称已更新':'已恢复随机昵称')
+    save()
+  }
   function enterGroup(code){
     if(!valid(code))return status('请输入六位数字房号。')
-    const value=nickname($('#roomName').value)
-    if(!value)return status('先给自己起个名字吧。')
-    privateName=value
-    if(room===code){
-      name=value
-      button.dataset.name=name
-      $('.selfRow b').textContent=name
-      status('房间昵称已更新')
-      return
-    }
+    const raw=$('#roomName').value.trim()
+    if(raw!==nickname(raw))return status('昵称限 8 个字，请勿使用控制字符。')
+    if(code===room)return rename()
+    if(raw!==name||!privateName){privateName=raw===publicName?'':raw;save()}
     enter(code)
   }
   function show(){
-    modal('team','同行伙伴')
+    modal('team','我的角色与同行伙伴')
     const group=valid(room)
     content.innerHTML='<div class="roomHead"><strong id="roomCode"></strong><button id="copyCode">复制邀请</button><button id="leaveRoom">单人漫游</button></div>'+
       '<input hidden readonly id="inviteText" aria-label="邀请信息"><div id="roomStatus" role="status"></div>'+
-      '<div class="selfRow"><b></b><span>我</span><small>点选下方外套换装</small></div><div id="roles"></div>'+
+      '<div class="closet"><canvas id="portrait" width="208" height="260" aria-label="角色预览"></canvas><div>'+
+      '<div class="nickname"><label for="roomName">昵称</label><input id="roomName" maxlength="16" autocomplete="off" placeholder="最多 8 个字"><button id="renameRoom">改名</button></div>'+
+      '<div class="fitLine">性别<div id="gender" role="group" aria-label="角色性别"><button data-gender="">默认</button><button data-gender="male">男</button><button data-gender="female">女</button></div></div>'+
+      '<div class="fitLine"><label for="coatColor">外套颜色</label><input id="coatColor" type="color"><button id="resetCoat">原色</button></div></div></div>'+
+      '<div id="roles" aria-label="八种预设造型"></div><div class="profileTip"></div>'+
       '<div class="joinLine"><button id="createRoom">创建房间</button><input inputmode="numeric" maxlength="6" id="joinCode" placeholder="六位房号" autocomplete="off" aria-label="六位房号"><button id="joinRoom">加入房间</button></div>'+
-      '<label class="nickname">房间昵称<input id="roomName" maxlength="8" autocomplete="off" placeholder="最多 8 个字"><button id="renameRoom">改名</button></label>'+
       '<div class="campusActions"><button id="retryRoom">重新连接</button><button id="returnCampus">回公共校园</button></div>'
     $('#roomCode').textContent=room===campus?'公共校园':group?room:!target?'单人漫游':offline?'当前离线':'正在连接…'
     $('#copyCode').hidden=!room||window.claude&&!group
@@ -276,17 +315,16 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
     $('#copyCode').onclick=copy
     $('#leaveRoom').hidden=!target
     $('#leaveRoom').onclick=()=>enter('')
-    $('.selfRow b').textContent=name
+    $('#roomName').value=name
+    $('#roomName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)rename()}
+    $('#renameRoom').onclick=rename
+    $('.profileTip').textContent=valid(target)?'房间昵称仅在小房间展示。':target?'公共昵称对全校玩家可见，留空改名可恢复随机昵称。':'选择造型后可单独调整外套颜色。'
     wardrobe()
     if(document.body.hasAttribute('data-offline')){
-      for(const row of content.querySelectorAll('.joinLine,.nickname,.campusActions'))row.remove()
-      status('单机版可换装。运行本地联机服务后可以邀请伙伴。')
+      for(const row of content.querySelectorAll('.joinLine,.campusActions'))row.remove()
       return
     }
-    $('#roomName').value=privateName
     if(valid(target))$('#joinCode').value=target
-    $('#renameRoom').hidden=!group
-    $('#renameRoom').onclick=()=>enterGroup(room)
     $('#createRoom').onclick=()=>enterGroup(String(random(100000,900000)))
     $('#joinRoom').onclick=()=>enterGroup($('#joinCode').value.trim())
     $('#joinCode').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#joinRoom').click()}
@@ -301,7 +339,7 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
       '<h3>打个招呼</h3><div id="phrases"></div><h3>双人足迹 <span id="totalSteps"></span></h3>'+
       '<div id="steps"></div><div class="roomTip">和伙伴一起到达地标，点亮星星。靠近后按 P 合影。</div>'
     content.append(section)
-    $('#waiting').textContent=window.claude?'在本机另一个窗口打开同一试玩页，即可进入公共校园或凭房号加入。':group?'把邀请链接发给朋友，对方点开就能加入。':'公共校园使用随机昵称。创建房间后可用自己的昵称。'
+    $('#waiting').textContent=window.claude?'在本机另一个窗口打开同一试玩页，即可进入公共校园或凭房号加入。':group?'把邀请链接发给朋友，对方点开就能加入。':'有其他玩家加入后，按 M 打开地图看位置。'
     words.forEach((text,i)=>{
       const btn=document.createElement('button')
       btn.innerHTML='<kbd>'+(i+1)+'</kbd>'
@@ -314,5 +352,5 @@ export function teamRoom({win,content,control,modal,notify,player,start,meet}){
   window.addEventListener('pageshow',event=>{
     if(event.persisted&&target)enter(target)
   })
-  return {begin,show,say,syncCampus,update:models.update,mini:models.mini,get peers(){return local},get name(){return name}}
+  return {begin,show,say,syncCampus,meet,update:models.update,mini:models.mini,get peers(){return local},get all(){return peers},get name(){return name}}
 }

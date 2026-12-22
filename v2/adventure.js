@@ -39,7 +39,7 @@ function bubble(p){
     for(const x of [9,18])r(x,9,7,5,'#ee5372')
     r(11,10,3,2,'#fff3ee')
   }
-  return new T.SpriteMaterial({map:texture(c),alphaTest:.5,transparent:true,depthWrite:false})
+  return new T.SpriteMaterial({map:texture(c,true),alphaTest:.5,transparent:true,depthWrite:false})
 }
 function constellation(scene){
   const unit=new T.Object3D(),light=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),186)

@@ -44,10 +44,25 @@ test('跨域握手和无效房号在创建房间前拒绝',async()=>{
   }
 })
 test('公共昵称、地图坐标与短句在服务端校验',async t=>{
-  for(const patch of [{name:'路人'},{x:-91},{emote:'随意文本'},{ride:'false'},{yq:'false'}]){
+  for(const patch of [{name:'路人'},{x:-91},{emote:'随意文本'},{ride:'false'},{yq:'false'},
+    {alias:'一二三四五六七八九'},{alias:'A\u202eB'},{alias:' '},{color:'#fff'},{color:['#110011']},{gender:'x'}]){
     const {reply}=await connect(t,'campus',{...state,...patch})
     assert.equal(reply.type,'error')
   }
+})
+test('公共展示名与造型能原地更新、加入时恢复并重置，旧移动包不覆盖新状态',async t=>{
+  const a=await connect(t,'campus'),b=await connect(t,'campus')
+  const send=patch=>a.s.send(JSON.stringify({type:'state',state:{...state,...patch}}))
+  const profile={alias:'蓝莓同学',gender:'female',color:'#2266ae',x:1640,yq:true}
+  const updated=message(b.s)
+  send({x:1622})
+  send(profile)
+  assert.deepEqual(await updated,{type:'state',id:a.reply.id,state:{...state,...profile}})
+  const c=await connect(t,'campus')
+  assert.deepEqual(c.reply.peers.find(p=>p.id===a.reply.id).state,{...state,...profile})
+  const reset=message(c.s)
+  send({})
+  assert.deepEqual(await reset,{type:'state',id:a.reply.id,state})
 })
 test('新伙伴收到最后一次状态，跨房不可见，离开后清除',async t=>{
   const a=await connect(t,'748342')

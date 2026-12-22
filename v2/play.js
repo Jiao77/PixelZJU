@@ -28,7 +28,7 @@ export function play({scene,cam,renderer,lights,el}){
       const group=new T.Group()
       const next=build(group,yq)
       next.group=group
-      next.protect=sightline(group)
+      next.protect=sightline(group,renderer.getContext().getContextAttributes().antialias)
       next.life=activity(group,next)
       next.stroll=adventure(group,next)
       next.buses=transit(group,next)
@@ -55,12 +55,33 @@ export function play({scene,cam,renderer,lights,el}){
   }
   load(new URLSearchParams(location.search).get('campus')==='yuquan')
   const model=new T.Group()
-  function dress(look){
+  function dress(look,gender,color){
     for(const child of model.children)child.traverse(obj=>obj.geometry?.dispose())
     model.clear()
-    const body=avatar(look)
+    const body=avatar(look,gender,color)
     model.add(body)
     model.userData.pose=body.userData.pose
+  }
+  // 衣柜和游戏共用一次 WebGL 上下文，预览只在切换造型时渲染。
+  function portrait(canvas,look,gender,color){
+    const {width:w,height:h}=canvas,stage=new T.Scene()
+    const body=avatar(look,gender,color),key=new T.DirectionalLight(0xfff7ed,2.2)
+    key.position.set(-3,5,4)
+    stage.add(body,key,new T.HemisphereLight(0xfffaff,0xefe1f6,2.06))
+    const camera=new T.OrthographicCamera(-1.12,1.12,1.4,-1.4,.1,20)
+    camera.position.set(2.2,2.48,6);camera.lookAt(0,1.18,0)
+    const target=new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace,samples:4})
+    const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h)
+    renderer.setRenderTarget(target)
+    renderer.setClearColor(0,0)
+    renderer.render(stage,camera)
+    renderer.readRenderTargetPixels(target,0,0,w,h,new Uint8Array(image.data.buffer))
+    renderer.setRenderTarget(null)
+    renderer.setClearColor(0,1)
+    target.dispose()
+    body.traverse(obj=>obj.geometry?.dispose())
+    // WebGL 从左下角读取，画布从左上角显示。
+    ctx.putImageData(image,0,0)
   }
   dress(0)
   model.scale.multiplyScalar(1.12);scene.add(model)
@@ -149,7 +170,8 @@ export function play({scene,cam,renderer,lights,el}){
     model.visible=!buses.active
     const [x,z]=target
     heading=p.yaw??0
-    home=diagonal(heading)
+    // 从车尾一侧沿路看向站牌，给车身和候车亭之间的乘客留出空隙。
+    home=p.kind==='coach'?heading-.24:diagonal(heading)
     // 道路两侧都能看到前进方向时，选不被高楼挡住的一侧。
     const other=home+(heading<home?-quarter:quarter)
     if(Math.abs(other-heading)<Math.PI/3&&world.foreground(x,z,home,isoTilt).size&&!world.foreground(x,z,other,isoTilt).size)home=other
@@ -178,7 +200,8 @@ export function play({scene,cam,renderer,lights,el}){
   $('#skipStop').onclick=()=>buses.skipStop()
   function clear(){
     release()
-    keys.clear();fingers.clear();goal=diagonal(goal);jx=0;jy=0;knob.style.transform=''
+    if(goal!==home)goal=diagonal(goal)
+    keys.clear();fingers.clear();jx=0;jy=0;knob.style.transform=''
   }
   function picture(){return {shot:el,group:render(0,true)}}
   function plan(target){
@@ -263,7 +286,7 @@ export function play({scene,cam,renderer,lights,el}){
     get world(){return world},transfer,
     // 模型默认朝 +Z（南），地图箭尖默认朝北，画布的正角度为顺时针。
     get mapAngle(){return Math.PI-(buses.active?buses.active.model:model).rotation.y},
-    scene,dress,
+    scene,dress,portrait,
     pose(){
       const idle=hud.paused()||flight||gallery.open||document.hidden
       return {x:pos.x,y:pos.y,z:pos.z,yaw:model.rotation.y,yq:world.yq,
@@ -345,7 +368,7 @@ export function play({scene,cam,renderer,lights,el}){
   el.onlostpointercapture=e=>{
     fingers.delete(e.pointerId)
     if(!fingers.size){
-      goal=diagonal(goal)
+      if(goal!==home)goal=diagonal(goal)
       el.style.cursor='grab'
     }
   }
@@ -384,7 +407,7 @@ export function play({scene,cam,renderer,lights,el}){
     const reach=340*Math.cos(a)
     cam.position.set(pos.x+reach*Math.sin(yaw),floor(pos.x,pos.z)+340*Math.sin(a),pos.z+reach*Math.cos(yaw))
     cam.rotation.set(-a,yaw,0,'YXZ')
-    protect(cam,el,a)
+    protect(buses.active?null:cam,el,a,alt,ride||race.active)
     const range=Math.max(24,Math.max(h,w*.67)*.78)
     lights.update(pos.x,pos.z,range)
     world.update(pos.x,pos.z,range,false,world.foreground(pos.x,pos.z,yaw,a))

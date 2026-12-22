@@ -3,15 +3,14 @@ import * as THREE from 'three';
 const matte = new THREE.MeshLambertMaterial({vertexColors:true});
 const cube = new THREE.BoxGeometry(1,1,1);
 const {position:corners,normal:normals}=cube.attributes;
-const colors = new Map();
 
 // 每个能单独活动的部位批成一份几何体。局部坐标以一个体素为单位。
 function part(parent,x,y,z,draw) {
   const xyz=[], rgb=[], n=[], indices=[];
-  const v=new THREE.Vector3(), rot=new THREE.Euler();
+  const v=new THREE.Vector3(), rot=new THREE.Euler(), c=new THREE.Color();
   function box(color,cx,cy,cz,w,h,d,rx=0,ry=0,rz=0) {
-    if(!colors.has(color)) colors.set(color,new THREE.Color(color));
-    const c=colors.get(color), base=xyz.length/3;
+    c.set(color);
+    const base=xyz.length/3;
     rot.set(rx,ry,rz);
     for(let i=0;i<corners.count;i++) {
       v.fromBufferAttribute(corners,i);
@@ -57,8 +56,11 @@ const styles=[
 ];
 const sides=[-1,1];
 
-function face(b,look) {
-  const [dark,hair,shine,skin,coat,trim]=styles[look];
+function face(b,look,gender,coat,trim) {
+  const [dark,hair,shine,skin]=styles[look];
+  const short=gender==='male',long=gender==='female';
+  const buns=look===4||(long&&look===0),tail=look===1||(long&&(look===3||look===7));
+  const braids=long&&(look===2||look===5);
   const peach=look===3?0xbc5845:0xff856f;
   b(skin,0,5.25,0,13,10.5,11.8);
   b(skin,0,5.2,5.7,11.5,9.1,1.15);
@@ -69,7 +71,8 @@ function face(b,look) {
     b(ink,s*3.24,4.8,6.4,1.7,2.7,0.42);
     b(0x724459,s*3.24,3.9,6.62,1.12,0.57,0.12);
     b(ivory,s*3.24-0.31,5.52,6.66,0.73,0.72,0.15);
-    b(dark,s*3.36,7,6.37,2.2,0.42,0.26);
+    b(dark,s*3.36,short?6.82:7,6.37,short?2.59:2.2,short?.62:.42,.26,0,0,short?s*.09:0);
+    if(long)b(ink,s*4.22,5.82,6.46,.68,.5,.36);
     if(look===2||look===5) {
       for(const q of sides) {
         b(navy,s*3.32,4.65+q*1.94,6.83,5.25,0.45,0.4);
@@ -83,38 +86,62 @@ function face(b,look) {
   b(0xa44847,0.88,2.85,6.41,0.45,0.46,0.32);
   // 前额、鬓角和后脑分层，避免背对镜头时只有平面色块。
   b(dark,0,7.78,-1,14.98,11.35,11);
-  b(dark,0,7.03,-5.4,13.2,12,3.36);
+  b(dark,0,short?8.36:7.03,-5.4,13.2,short?9.34:12,3.36);
   b(hair,0,10.8,-0.05,15.45,6.38,12.87);
   b(hair,0,12.67,-0.49,13.1,4.92,11.94);
   b(hair,-0.45,9.4,-6.3,13.45,7.84,2.4);
   b(hair,-0.28,9.4,5.57,13.2,4.85,2.32);
   for(const s of sides){
     b(hair,7.22*s,8.7,-1.72,1.67,6.48,8.65);
-    b(dark,6.55*s,7.58,4.42,1.82,5.15,3.43);
+    b(dark,6.55*s,short?8.14:7.58,4.42,1.82,short?4.03:5.15,3.43);
     b(hair,6.94*s,8.9,4.46,1.59,4.7,3.95);
     b(shine,8.06*s,10.43,-3.6,0.18,1.04,3.52);
     b(shine,7.94*s,10.96,2.02,0.18,0.9,1.3);
   }
-  if(look===1||look===4||look===6){
+  if(long||(!short&&(look===1||look===4||look===6))){
     for(const s of sides){
       b(dark,6.43*s,3.66,-3.94,2.6,8.2,5.93);
       b(hair,7.12*s,3.5,-2.06,1.57,7.4,4.46);
       b(hair,6.41*s,4.54,5.19,1.44,6.13,1.88);
-      if(look===4){
-        b(dark,7.1*s,13.01,-4.41,4.41,4.75,4.87);
-        b(hair,7.2*s,14.2,-4.46,4.54,3.14,4.56);
-        b(coat,6.9*s,11.74,-4.51,4.55,0.92,5.14);
+      if(buns){
+        const dy=long?1.38:0;
+        b(dark,7.1*s,13.01+dy,-4.41,4.41,4.75,4.87);
+        b(hair,7.2*s,14.2+dy,-4.46,4.54,3.14,4.56);
+        b(coat,6.9*s,11.74+dy,-4.51,4.55,0.92,5.14);
+        if(long)b(shine,7.2*s,17.2,-4.56,2.41,.34,1.92);
+      }
+      if(braids){
+        b(trim,7.1*s,6.19,-6.48,3.5,1.28,3.3);
+        for(let j=0;j<4;j++){
+          const w=3.26-.35*j;
+          b(j%2?dark:hair,(7.35+.57*(j%2))*s,4.65-j*2.03,-6.91,w,2.42,w);
+        }
+        b(coat,7.9*s,-2.61,-6.91,2.68,.78,2.7);
+        b(hair,7.93*s,-3.74,-6.91,1.89,1.64,1.9);
       }
     }
-    if(look===1){
+    if(tail){
       b(trim,0,9.12,-7.47,3.83,3.41,2.6);
       b(hair,0,6.6,-9.29,4.64,8.92,2.74);
       b(dark,0,2.53,-9.24,3.49,4.23,2.28);
+      if(long){
+        b(coat,0,9.43,-9.46,5.11,1.36,3.17);
+        b(shine,-1.22,6.45,-10.72,.79,2.83,.24);
+        b(hair,0,1.65,-10.34,3.18,4.5,2.14);
+      }
     }
     b(coat,-5.66,8.29,6.94,2.5,0.67,0.54);
     b(lemon,-5.59,9.35,6.9,2.09,0.57,0.54);
+    if(long){
+      for(const s of sides)b(coat,7.74,8.86,3.65+s*1.61,2.01,2.94,2.46,s*.14);
+      b(ivory,8.41,8.89,3.65,1.33,1.72,1.57);
+      if(look===6){
+        b(coat,0,15.24,1.72,13.68,.54,1.54);
+        for(const s of sides)b(coat,s*7.41,13.37,1.72,1.87,2.86,1.53);
+      }
+    }
   }
-  const fringe=look===6?[6.9,7.2,7.1,7.2,7.15]:[6.3,7.8,6.2,7.24,6.9];
+  const fringe=short?[8.47,7.82,7.13,7.83,8.56]:look===6?[6.9,7.2,7.1,7.2,7.15]:[6.3,7.8,6.2,7.24,6.9];
   fringe.forEach((bottom,i)=>{
     const top=12.7-(i%2)*0.8, x=(i-2)*2.38;
     b(i===3?dark:hair,x,(bottom+top)*0.5,6.55+i*0.04,2.4,top-bottom,1.26);
@@ -134,6 +161,17 @@ function face(b,look) {
     b(c,0,13.12,8.13,1.22,1.44,0.15);
     b(c,0,11.29,8.4,14.16,0.73,5.57);
     b(ivory,0,12.62,-8,6.43,0.68,0.52);
+    if(short)for(const s of sides){
+      b(ivory,s*8.24,13.14,3.12,.22,.72,4.98);
+      b(ivory,s*7.64,14.98,3.12,1.52,.25,4.98);
+    }
+  } else if(short){
+    // 侧分短发的层次在俯视镜头下也要可见。
+    b(hair,-2.34,15.19,3.55,7.64,2.24,4.61,0,0,.12);
+    b(hair,2.92,14.98,3.08,4.66,1.3,4.69,0,0,-.12);
+    b(shine,-3.11,16.26,4.27,3.87,.3,1.31,0,0,.12);
+    b(shine,3.49,15.61,3.24,2.63,.26,1.05,0,0,-.12);
+    b(shine,-2.72,15.12,-2.85,4.36,.21,1.3);
   } else {
     b(shine,-2.9,15.13,-2.6,4.5,0.21,1.7);
     b(hair,1.5,15.73,-0.7,2.7,1.37,1.83);
@@ -141,8 +179,8 @@ function face(b,look) {
   }
 }
 
-function jacket(b,look){
-  const [,,,skin,coat,trim,bag]=styles[look];
+function jacket(b,look,coat,trim){
+  const [,,,skin,,,bag]=styles[look];
   b(trim,0,4,0,9.04,8.02,6.52);
   b(coat,0,4.6,0.02,9.45,7.82,6.7);
   b(ivory,0,4.54,3.4,2.81,8.01,0.35);
@@ -217,12 +255,14 @@ function bike(root,accent){
   return {frame,wheels,crank};
 }
 
-export function avatar(look=0){
+export function avatar(look=0,gender='',color=''){
   const root=new THREE.Group(), model=joint(root), hip=joint(model);
   model.scale.setScalar(1/15);
-  const [,,,skin,coat,trim,,pants]=styles[look];
-  const torso=part(hip,0,0,0,b=>jacket(b,look));
-  const head=part(torso,0,9.13,.58,b=>face(b,look));
+  const [,,,skin,baseCoat,baseTrim,,pants]=styles[look];
+  const coat=color?new THREE.Color(color):baseCoat;
+  const trim=color?coat.clone().multiplyScalar(.38).lerp(new THREE.Color(navy),.18):baseTrim;
+  const torso=part(hip,0,0,0,b=>jacket(b,look,coat,trim));
+  const head=part(torso,0,9.13,.58,b=>face(b,look,gender,coat,trim));
   const limbs=sides.map(s=>{
     const arm=part(torso,s*5.84,7.03,0,b=>{
       b(coat,0,-2.19,0,3.15,6.27,4.51);

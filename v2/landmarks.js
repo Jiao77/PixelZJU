@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import mapData from './map.json'
+import {canopy} from './architecture.js'
 
 const gateX=1540.63, gateZ=1923.92, angle=Math.atan2(.2,88.34)
 const sx=88.34/62.34, sy=14.6/14.04, sz=8.2/6.1
@@ -32,7 +33,7 @@ function canvas(w,h){
 function texture(ctx){
   const map=new T.CanvasTexture(ctx.canvas)
   map.colorSpace=T.SRGBColorSpace
-  map.magFilter=T.NearestFilter
+  map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
   map.anisotropy=4
   return map
@@ -179,27 +180,9 @@ export function buildLandmarks(scene){
     }
   }
 
-  const leafColors=[['#256342','#378148','#5fa540','#85c94e','#abd74b'],['#1d654a','#2e8752','#4cae58','#70c648','#9ed752'],['#8f4164','#cd6082','#ee8eab','#ffb1c5','#ffdae0']]
   function tree(x,z,k=1,type=0){
-    const colors=leafColors[type],h=k*(5.5+rnd()*1.4)
-    box(x,h*.46,z,.82*k,h*.95,.74*k,'#815335')
-    box(x-.2*k,h*.4,z+.3*k,.35*k,h*.8,.35*k,'#99603b')
-    for(let i=0;i<4;i++){
-      const a=i*Math.PI/2,dx=Math.cos(a)*k,dz=Math.sin(a)*k
-      box(x+.54*dx,.3*k,z+.54*dz,.69*k,.63*k,.65*k,'#73462e')
-      box(x+.82*dx,h*.58,z+.72*dz,(i%2?.54:1.55)*k,.62*k,(i%2?1.5:.56)*k,'#70402b')
-      box(x+1.25*dx,h*.68,z+1.24*dz,.55*k,h*.31,.53*k,'#805232')
-    }
-    for(let i=0;i<16;i++){
-      const a=i*2.4,rad=(i<8?2.04:i<13?1.27:.68)*k
-      const tx=x+Math.cos(a)*rad,tz=z+Math.sin(a)*rad,ty=h+((i<8?-.74:i<13?.6:1.74)+rnd()*.9)*k
-      const w=(1.75+rnd()*1.27)*k, j=(i<8?0:i<13?1:2)+(rnd()>.52?1:0)
-      box(tx,ty,tz,w,1.88*k,w*.95,colors[j])
-      box(tx-.29*k,ty+.92*k,tz,w*.77,.67*k,w*.7,colors[j+1])
-      if(i<13){
-        for(let a=0;a<2;a++)box(tx+(rnd()-.5)*w*1.26,ty+(.8-rnd()*1.97)*k,tz+(rnd()-.5)*w*1.2,.86*k,.78*k,.87*k,colors[j+1])
-      }
-    }
+    const width=k*1.45,height=k*(1.26+rnd()*.19)
+    canopy((u,y,v,w,h,d,c)=>box(x+u*width,y*height,z+v*width,w*width,h*height,d*width,c),type,rnd()*Math.PI*2)
   }
 
   function garden(x,z,w,d){

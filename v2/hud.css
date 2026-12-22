@@ -97,7 +97,7 @@ body:is(.viewing,.flying,.racing,.aboard) #turns,body:has(dialog[open]) #turns{d
  #hud #keys{gap:7px;font-size:13px}#keys>*{gap:4px}
 }
 #smallmap{position:absolute;right:0;bottom:3px;padding:5px 5px 7px;display:block}
-#mini{width:172px;height:142px;display:block;outline:2px solid #425159}
+#mini{width:172px;height:142px;display:block;outline:2px solid #425159;image-rendering:auto}
 .north{position:absolute;left:10px;top:10px;background:#fff7dcf5;padding:3px 4px;color:#314359;font-size:14px;border:2px solid}
 .north:before{content:"";display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #fa5145}
 .mapname{font-size:15px;position:absolute;right:12px;bottom:15px;padding:5px 9px 6px}
@@ -132,7 +132,7 @@ header button{font-size:27px;line-height:1;width:28px;background:#fe7557;box-sha
 .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-bottom:18px}
 .shortcuts span{display:flex;align-items:center;gap:10px;font-size:16px}
 .shortcuts kbd{background:#264e70;box-shadow:0 2px #172b41;color:white;min-width:62px;text-align:center}
-#photo{display:block;max-height:60dvh;max-width:100%;margin:auto;image-rendering:pixelated;box-shadow:0 0 0 2px #ded4ac;user-select:auto}
+#photo{display:block;max-height:60dvh;max-width:100%;margin:auto;image-rendering:auto;box-shadow:0 0 0 2px #ded4ac;user-select:auto}
 @media(hover:hover){
  .key:hover,.primary:hover,.badge:hover,.stop:hover,#smallmap:hover{background:#ffe293}
  .key:hover:after{content:attr(data-tip);position:absolute;right:-3px;top:calc(100% + 12px);font-size:15px;line-height:1;background:var(--navy);color:white;padding:7px 10px;clip-path:var(--cut);white-space:nowrap}
