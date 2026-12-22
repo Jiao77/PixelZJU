@@ -44,7 +44,7 @@ test('跨域握手和无效房号在创建房间前拒绝',async()=>{
   }
 })
 test('公共昵称、地图坐标与短句在服务端校验',async t=>{
-  for(const patch of [{name:'路人'},{x:-91},{emote:'随意文本'},{ride:'false'}]){
+  for(const patch of [{name:'路人'},{x:-91},{emote:'随意文本'},{ride:'false'},{yq:'false'}]){
     const {reply}=await connect(t,'campus',{...state,...patch})
     assert.equal(reply.type,'error')
   }
@@ -54,9 +54,10 @@ test('新伙伴收到最后一次状态，跨房不可见，离开后清除',asy
   const b=await connect(t,'748342',{...state,name:'小雨',unused:22})
   assert.deepEqual(b.reply.peers,[{id:a.reply.id,state}])
   const next=message(b.s)
-  a.s.send(JSON.stringify({type:'state',state:{...state,x:1600,ride:true,unused:1}}))
+  a.s.send(JSON.stringify({type:'state',state:{...state,x:1600,ride:true,yq:true,unused:1}}))
   const m=await next
   assert.equal(m.state.ride,true)
+  assert.equal(m.state.yq,true)
   assert.equal(m.state.x,1600)
   assert.equal('unused' in m.state,false)
   const c=await connect(t,'748343')
@@ -90,4 +91,7 @@ test('公共校园同批传递动作，远处也收到最后落点',async t=>{
   const batch=await next
   assert.equal(batch.type,'moves')
   assert.deepEqual(batch.updates,[[a.reply.id,1550.13,0,1961,2,1,9,'出发！',3]])
+  const changed=message(b.s)
+  a.s.send(JSON.stringify({type:'state',state:{...state,yq:true}}))
+  assert.deepEqual((await changed).updates,[[a.reply.id,1540,0,1961,2,1,32,'',0]])
 })

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {yuquanViews} from './yuquan.js'
 
 // 正交等轴测视角。中心和取景范围为底部控制条及手机窄屏留出余量。
 const diagonal=Math.PI/4, elevation=Math.atan(1/Math.sqrt(2))
@@ -12,31 +13,33 @@ export const views=[
   {name:'咏曼阁',ref:'https://map.zju.edu.cn/upload/entity/thumb/138_20160923154205%28DN-XB%29.jpg',note:'临水报告厅的斜柱托起圆形屋面',center:[2168.4,4,1206.6],yaw:-diagonal,span:72,depth:56,angle:elevation,walk:[2200,1216,1.23]},
   {name:'启真湖两岸',ref:'https://www.zju.edu.cn/_upload/article/images/cc/5b/8692fd534c7080b191457815649f/5ef24a9d-65d7-4bd3-b3aa-e181e30c5635.jpg',note:'从东南望向西北，西教在左，东教在右',center:[2017,9,1128],yaw:diagonal,span:766,depth:525,angle:elevation,walk:[1990,1276,-Math.PI/2]}
 ]
-export function gallery({scene,renderer,world,lights,onVisit,clear}){
+export function gallery({scene,renderer,current,lights,onVisit,clear}){
   const el=s=>document.querySelector(s),panel=el('#gallery')
   const cam=new T.OrthographicCamera(-1,1,1,-1,1,3600)
   let index=-1,zoom=1,angle=0,dirty=false
+  let collection
   function close(){
     document.body.classList.remove('viewing')
     panel.hidden=true;index=-1;clear()
   }
   function show(i){
     clear()
-    index=(i+views.length)%views.length
-    const v=views[index]
+    collection=current().yq?yuquanViews:views
+    index=(i+collection.length)%collection.length
+    const v=collection[index]
     zoom=1;angle=v.yaw;dirty=true
     document.body.classList.add('viewing')
     panel.hidden=false
     panel.focus({preventScroll:true})
     el('#viewName').textContent=v.name
     el('#viewSource').href=v.ref
-    el('#viewSource').setAttribute('aria-label','在新标签页打开浙大官网的'+v.name+'实景照片')
-    el('#viewNumber').textContent='0'+(index+1)+' / 0'+views.length
+    el('#viewSource').setAttribute('aria-label','在新标签页打开'+v.name+'实景照片')
+    el('#viewNumber').textContent='0'+(index+1)+' / 0'+collection.length
     el('#viewText').textContent=v.note
     el('#area').textContent=v.name
   }
   function visit(){
-    const v=views[index], [x,z,yaw]=v.walk
+    const v=collection[index], [x,z,yaw]=v.walk
     close();onVisit({x,z,yaw,name:v.name})
   }
   el('#galleryOpen').onclick=()=>show(0)
@@ -47,14 +50,14 @@ export function gallery({scene,renderer,world,lights,onVisit,clear}){
   window.addEventListener('resize',()=>{dirty=true})
   function render(force){
     if(!force&&!dirty)return
-    const {center:[x,y,z],span,depth,angle:a}=views[index],aspect=innerWidth/innerHeight
+    const {center:[x,y,z],span,depth,angle:a}=collection[index],aspect=innerWidth/innerHeight
     const w=Math.max(span,depth*aspect)*zoom,h=w/aspect
     const scale=Math.max(80,w*.54,h/(1.85*Math.sin(a)))
     Object.assign(cam,{left:-w/2,right:w/2,top:h*.48,bottom:-h*.52})
     cam.updateProjectionMatrix()
     cam.position.set(x+Math.sin(angle)*Math.cos(a)*1800,y+Math.sin(a)*1800,z+Math.cos(angle)*Math.cos(a)*1800)
     cam.rotation.set(-a,angle,0,'YXZ')
-    world.update(x,z,scale)
+    current().update(x,z,scale)
     lights.update(x,z,Math.max(82,w*.54,h*.52))
     renderer.render(scene,cam)
     dirty=false

@@ -1,15 +1,19 @@
-import data from './map.json'
-import routes from './routes.json'
+import {yuquanPoints,yuquanDistricts} from './yuquan.js'
+import {stopTitle} from './intercampus.js'
 import {colors} from './peers.js'
 
 const ink='#20344b', paper='#fffbe7'
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
 const numeral='零一二三四五六七八九'
-const normalize=name=>name.normalize('NFKC').toLowerCase().replace(/十/g,'10')
+const normalize=name=>name.normalize('NFKC').toLowerCase().replace(/十([一二三四五六七八九])/g,'1$1').replace(/十/g,'10')
   .replace(/[零一二三四五六七八九]/g,c=>numeral.indexOf(c))
-  .replace(/浙江大学|紫金港校区|学园|宿舍|[幢栋舍]|[\s·()、,/-]/g,'')
+  .replace(/浙江大学|紫金港校区|玉泉校区|学园|宿舍|[幢栋舍]|[\s·()、,/-]/g,'')
 
 const aliases={
+  '玉泉正门':['正大门','东门','玉泉门'],
+  '玉泉图书馆':['玉泉分馆','玉图'],
+  '毛像广场':['毛像','雕像广场'],
+  '永谦活动中心':['永谦学生活动中心','永谦剧场'],
   '麦香餐厅':['交叉','交叉食堂','交叉餐厅'],
   '东2教学楼':['东二麦思威','麦思威','东二咖啡','东二食堂'],
   '西1辅楼':['音乐厅','西一音乐厅'],
@@ -37,7 +41,7 @@ const aliases={
 }
 
 // 校门坐标以校图方位和校内道路交点为准，落脚点放在校园一侧。
-const points=[
+const zjgPoints=[
   ['东一门',2146,469,'藕舫路口'],['东二门',2499,874,'东大门','东门'],
   ['东三门',2529,1744,'小东门'],['南二门',809,1873,'求真桥'],
   ['西一门',451,1032,'西门'],['西二门',464,1287],['西三门',411,1580,'艺博馆西门'],
@@ -46,7 +50,7 @@ const points=[
   ['中心湖',1118,1441,'西区中心湖','西湖边'],['阳明桥',2134,881],
   ['文化艺术中心（规划）',734,1648,'文化中心'],['西区主体育场（规划）',605,1181,'西区田径场','运动场']
 ]
-const districts=[
+const zjgDistricts=[
   ['银泉学园',801,751],['玉湖学园',571,1471],['澄月学园',1300,1856],
   ['蓝田学园',1554,377],['丹阳学园',1736,381],['青溪学园',1845,352],
   ['白沙学园',2013,470],['翠柏学园',1948,333],['紫云学园',1631,533],
@@ -56,7 +60,7 @@ const districts=[
   ['主图书馆',1408,1073],['中心湖',1249,1363],['体育馆',2260,726],
   ['艺博馆',550,1651],['医学院',1772,1822],['惟学',617,762]
 ]
-const outlines=data.buildings.map(b=>{
+function outline(b){
   const path=new Path2D()
   for(const ring of b.gate?b.gate.walls:b.p){
     path.moveTo(ring[0],ring[1])
@@ -64,19 +68,19 @@ const outlines=data.buildings.map(b=>{
     path.closePath()
   }
   return {...b,path}
-})
-const roads=data.roads.filter(r=>r[3]&&/[路街道桥]$/.test(r[3]))
-  .sort((a,b)=>b[0]-a[0])
+}
 const svg=path=>'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="'+path+'"/></svg>'
 const searchIcon=svg('M3 1h7v2h2v7h-1v1h2v2h2v2h-3v-2h-2v-2H3V9H1V3h2Zm1 2v1H3v4h1v1h5V8h1V4H9V3Z')
 const roadIcon=svg('M1 1h6v6H4v4h5V9h6v6H9v-2H2V7H1Zm2 2v2h2V3Zm8 8v2h2v-2Z')
 const targetIcon=svg('M7 0h2v2h3v2h2v3h2v2h-2v3h-2v2H9v2H7v-2H4v-2H2V9H0V7h2V4h2V2h3ZM4 5v6h1v1h6v-1h1V5h-1V4H5v1Zm2 1h4v4H6Z')
 const pinIcon=svg('M5 0h6v2h2v7h-2v2H9v3H7v-3H5V9H3V2h2Zm1 3v4h4V3Z')
 
-function locationIndex(places){
+function locationIndex(places,outlines,points,stops){
   const items=[]
   function add(name,x,z,fields){
     const other=[...(aliases[name]||[]),...(fields.alias||[])]
+    const number=name.match(/第([一二三四五六七八九十]+)教学/)
+    if(number)other.push('教'+number[1],number[1]+'教','教学楼')
     if(/^北\d/.test(name))other.push('北教','段永平教学楼','北教学区')
     if(/^东\d/.test(name))other.push('东教','东教学区')
     if(/^西\d/.test(name))other.push('西教','西教学区')
@@ -87,22 +91,27 @@ function locationIndex(places){
     items.push({name,x,z,...fields,keys:[name,...other].map(normalize)})
   }
   places.forEach((p,i)=>add(p.name,p.x,p.z,{i}))
+  for(const s of stops)add(stopTitle(s),s.x,s.z,{stop:s,alias:['校车','班车','校际班车',...s.alias]})
   for(const b of outlines)if(b.n&&!places.some(p=>p.name===b.n))add(b.n,...b.c,{b})
   for(const [n,x,z,...alias] of points)add(n,x,z,{alias})
   return items
 }
 
-export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,go,route,onRoute,plan,start,auto}){
+export function openAtlas({world,content,atlas,player,team,yaw,mapAngle,places,stamps,go,route,onRoute,plan,start,auto}){
+  const {yq,data,stops,routes}=world
+  const points=yq?yuquanPoints:zjgPoints,districts=yq?yuquanDistricts:zjgDistricts
+  const outlines=data.buildings.map(outline)
+  const roads=data.roads.filter(r=>r[3]&&/[路街道桥]$/.test(r[3])).sort((a,b)=>b[0]-a[0])
   const root=document.createElement('div')
   root.className='atlas'
   root.innerHTML='<div id="mapbox">'+
-    '<canvas tabindex="0" aria-label="紫金港全校地图，可拖动、缩放或点选目的地"></canvas>'+
+    '<canvas tabindex="0" aria-label="'+world.name+'全校地图，可拖动、缩放或点选目的地"></canvas>'+
     '<div class="atlas-tabs" role="group" aria-label="地图范围"><button>全校</button><button>西区</button><button>东区</button></div>'+
     '<div class="atlas-north" aria-label="上北下南">N<svg viewBox="0 0 16 22"><path fill="#de4e3f" d="M8 0L15 11H1Z"/><path fill="#244565" d="M1 11H15L8 22Z"/><path fill="#fff" opacity=".5" d="M8 0V22L15 11Z"/></svg></div>'+
     '<div class="atlas-zoom"><button aria-label="放大" title="放大">+</button><button aria-label="缩小" title="缩小">−</button><button aria-label="定位到我" title="定位到我">'+targetIcon+'</button></div>'+
     '<div class="atlas-scale"><b></b><span></span></div></div>'+
-    '<aside class="atlas-side"><label class="atlas-search">'+searchIcon+'<input type="search" placeholder="搜楼宇、学园、校门" aria-label="搜索楼宇、学园、校门" autocomplete="off"></label>'+
-    '<div class="atlas-shortcuts"><button>教学楼</button><button>学园</button><button>食堂</button><button>校门</button></div>'+
+    '<aside class="atlas-side"><label class="atlas-search">'+searchIcon+'<input type="search" placeholder="搜楼宇、校门、校车" aria-label="搜索楼宇、校门、校车" autocomplete="off"></label>'+
+    '<div class="atlas-shortcuts"><button>教学楼</button><button>'+(yq?'宿舍':'学园')+'</button><button>食堂</button><button>校门</button><button>校车</button></div>'+
     '<div class="atlas-list"><div class="atlas-heading"><span>集章地点</span><span class="atlas-count"></span></div><div class="atlas-items"></div></div>'+
     '<div class="atlas-route"><label class="atlas-picker">'+roadIcon+'<select aria-label="选择参考路线"><option value="">选择参考路线</option></select></label>'+
     '<div class="atlas-route-info" hidden><span></span><button class="atlas-clear">清除路线</button><button class="atlas-start">从起点出发</button></div></div>'+
@@ -118,7 +127,8 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
   const select=$('select'), routeInfo=$('.atlas-route-info'), nav=$('.atlas-nav')
   const walk=$('.nav-walk'),bike=$('.nav-bike'),note=$('.nav-note')
   const tabs=[...$('.atlas-tabs').children], [plus,minus,locate]=$('.atlas-zoom').children
-  const items=locationIndex(places)
+  if(yq){tabs[1].textContent='教学区';tabs[2].textContent='生活区'}
+  const items=locationIndex(places,outlines,points,stops)
   const pins=places.map((p,i)=>{
     const btn=document.createElement('button')
     btn.className='stop'+(stamps.has(p.id)?' got':'')
@@ -164,6 +174,7 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
   function showArea(i){
     const [x,z,r,b]=data.stats.bounds
     if(!i)fitBounds([x,z,r,b],0,compact()?12:22)
+    else if(yq)fitBounds(i===1?[835,970,1670,b]:[1190,z,r,1005],i,14)
     else if(i===1)fitBounds([x,370,1540,b],1,14)
     else fitBounds([1450,z,r,b],2,14)
   }
@@ -200,6 +211,7 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
 
   function target(t){
     if(t.i!==undefined)return t.i
+    if(t.stop)return {...t.stop,name:t.name}
     if(t.b){
       const {go:[x,z],c}=t.b
       return {x,z,name:t.name,yaw:Math.atan2(x-c[0],z-c[1])}
@@ -230,6 +242,9 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
     else showArea(0)
   }
   function matches(query){
+    if(query==='校车'||query==='班车')return items.filter(t=>t.stop)
+    if(yq&&query==='食堂')return items.filter(t=>/食堂|怡膳堂|靓园/.test(t.name))
+    if(yq&&query==='宿舍')return items.filter(t=>/宿舍|\d舍/.test(t.name)&&!t.stop)
     if(query==='食堂')return items.filter(t=>['大食堂','玉湖餐厅','澄月食堂','麦香餐厅','东2教学楼','临湖餐厅','银泉餐厅'].includes(t.name))
     if(query==='学园'||query==='宿舍')return items.filter(t=>/^(银泉|玉湖|澄月|丹阳|青溪|紫云|碧峰|白沙|蓝田|翠柏|惟学)(学园)?\d|宿舍/.test(t.name))
     const q=normalize(query)
@@ -272,7 +287,7 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
     if(!results.length){
       const empty=document.createElement('span')
       empty.className='atlas-empty'
-      empty.textContent='没找到这个地点。试试“东六”“银泉”或“北二门”。'
+      empty.textContent=yq?'没找到这个地点。试试“教七”“四舍”或“校车”。':'没找到这个地点。试试“东六”“银泉”或“北二门”。'
       list.append(empty)
     }
     list.scrollTop=0
@@ -471,6 +486,14 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
       dot(x,y)
     }
     if(scale>=.6)caption('我的位置',px,py+28,'district')
+    for(const s of stops){
+      const x=Math.round(X(s.x)),y=Math.round(Y(s.z))
+      if(s.drop&&scale<.66)continue
+      ctx.fillStyle=ink;ctx.fillRect(x-6,y-6,13,13)
+      ctx.fillStyle=s.drop?'#e1eff4':'#85ffda';ctx.fillRect(x-5,y-5,11,10)
+      ctx.fillStyle=ink;ctx.fillRect(x-4,y-4,9,4)
+      if(scale>.78)caption(stopTitle(s),x,y-18,'district')
+    }
     for(const [n,x,z] of points)if(n.includes('规划'))caption(scale<.55?'规划':n,X(x),Y(z),'building')
     if(scale<.93){
       for(const [n,x,z] of districts)caption(n,X(x),Y(z),'district')
@@ -554,6 +577,8 @@ export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,
     const [x,z]=from(...coords(e))
     if(x<0||z<0||x>atlas.width||z>atlas.height)return
     for(const [i,p] of places.entries())if(Math.hypot(x-p.x,z-p.z)*scale<8)return focusItem(items[i])
+    const s=stops.find(s=>(!s.drop||scale>=.66)&&Math.hypot(x-s.x,z-s.z)*scale<10)
+    if(s)return focusItem(items.find(t=>t.stop===s))
     if(team.peers.length>=10){
       const mate=team.peers.find(p=>Math.hypot(x-p.x,z-p.z)*scale<=6)
       if(mate)return focusItem({x:mate.x,z:mate.z,name:mate.name+'的位置'})

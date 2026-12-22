@@ -67,6 +67,13 @@ export function sticker(p){
     if(id==='night-rose')heart(13,8,pink)
     else if(id==='night-tent'){
       for(let i=0;i<11;i++){dot(12-i,9+i,i*2+1,1,i%2?'#ffbc70':gold);if(i>4)dot(17-i,i+9,(i-4)*2,1,'#934953')}
+    }else if(id==='night-hill'){
+      for(let i=0;i<9;i++){
+        dot(12-i,12+i,2*i+1,1,'#428777')
+        dot(16-i,14+i,i+1,1,'#6db35a')
+      }
+      dot(11,12,3,1,'#8dd7ae')
+      dot(12,3,1,7,gold);dot(9,6,7,1,gold);dot(11,5,3,3,cream)
     }else if(id==='night-swing'){
       dot(5,5,16,2,'#e79665');dot(8,7,1,10,cream);dot(17,7,1,10,cream);dot(7,17,12,2,'#fca682')
     }else{

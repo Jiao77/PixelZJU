@@ -12,3 +12,7 @@ __pycache__/
 /smoke.png
 /five-hundred.png
 /review/
+/work/
+/outputs/*.html
+/outputs/*.zip
+/outputs/*.png

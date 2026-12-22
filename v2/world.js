@@ -1,5 +1,10 @@
 import * as T from 'three'
-import data from './map.json'
+import zijingang from './map.json'
+import yuquan from './yuquan.json'
+import {yuquanArt} from './yuquanArt.js'
+import {yuquanPlaces,yuquanFlowers} from './yuquan.js'
+import {platforms,stopsFor} from './intercampus.js'
+import {hillside} from './hillside.js'
 import {buildLandmarks} from './landmarks.js'
 import {landscape} from './landscape.js'
 import {structures,voxels} from './architecture.js'
@@ -42,9 +47,10 @@ export function drawPath(coords,closed=true){
   return path
 }
 // 逐格查找实际外轮廓，内院、河上的道路和校门拱洞均保留通行空间。
-function collision(special){
+function collision(special,data,yq){
   const geo=canvas(2,2),border=drawPath(data.border),cells=new Map()
   const ground=[...data.border]
+  if(yq)ground.push(...special.ground)
   const has=(p,x,z)=>geo.isPointInPath(p,x,z,'evenodd')
   function index(p,h,low=0,id=null){
     if(low===0)ground.push(...p)
@@ -59,7 +65,7 @@ function collision(special){
     }
   }
   for(const b of data.buildings){
-    if(b.id==='w519369434'||passage(b))continue
+    if(yq?b.id==='w529027093':b.id==='w519369434'||passage(b))continue
     if(b.gate){
       for(const wall of b.gate.walls)index([wall],b.gate.height,0,b.id)
       index(b.p,b.h,b.gate.height,b.id)
@@ -67,7 +73,7 @@ function collision(special){
     }
     index(b.n==='基础图书馆'?readingRooms:b.p,b.h,0,b.id)
   }
-  for(const [x,z] of colonnade)index([[x-.94,z-.94,x+.94,z-.94,x+.94,z+.94,x-.94,z+.94]],15.6)
+  if(!yq)for(const [x,z] of colonnade)index([[x-.94,z-.94,x+.94,z-.94,x+.94,z+.94,x-.94,z+.94]],15.6)
   for(const p of data.wet)index(p,0)
   for(const [x,z,k] of data.trees){
     const r=k*.0033
@@ -132,27 +138,36 @@ function trail(scene){
   }
   return route
 }
-export function build(scene){
+export function build(scene,yq=false){
+  const data=yq?yuquan:zijingang
+  const stops=stopsFor(yq)
+  seed=816
   // 主馆西侧中轴留给草坪和铜鼎。
-  data.trees=data.trees.filter(([x,z])=>{
+  if(!yq)data.trees=data.trees.filter(([x,z])=>{
     if(x>1319&&x<1355&&Math.abs(z-1072.5)<10)return false
     if(x>1990&&x<2018&&z>860&&z<897)return false
     if(x>1945&&x<1960&&z>870&&z<924)return false
     if(x>2212&&x<2238&&z>930&&z<956)return false
     return true
   })
-  const {atlas,overview}=landscape(scene),special=buildLandmarks(scene)
-  const physical=collision(special),batch=voxels(scene)
-  const architecture=structures(scene,batch,physical)
+  const {atlas,overview}=landscape(scene,data,yq),batch=voxels(scene,yq)
+  const special=yq?yuquanArt(scene,batch,data):buildLandmarks(scene)
+  const physical=collision(special,data,yq)
+  const architecture=structures(scene,batch,physical,data,yq)
+  if(yq)hillside(batch,data)
+  const station=platforms(scene,batch,stops,yq)
   batch.finish()
-  const flowers=gardens(scene,physical),parks=picnics(scene,physical)
-  const decor=[flowers,parks,stalls(scene,physical),avenues(scene,physical)]
+  const decor=[gardens(scene,physical,yq?yuquanFlowers:undefined)]
+  if(!yq)decor.push(picnics(scene,physical),stalls(scene,physical))
+  decor.push(avenues(scene,physical,data,yq,stops))
   let night=false
   return {atlas,...physical,route:trail(scene),lamps:[...batch.lamps,...special.lamps],
+    data,yq,places:yq?yuquanPlaces:places,name:yq?'玉泉':'紫金港',stops,
     hour(i){night=i===2;architecture.hour(i);batch.hour(i);for(const group of decor)group.hour(i)},
     update(x,z,d,full=false,foreground){
       overview(full)
-      special.update(x,z,night)
+      station(x,z,full)
+      special.update(x,z,night,foreground)
       batch.update(x,z,d);architecture.update(x,z,d,foreground)
       for(const group of decor)group.update(x,z,d,full)
     }

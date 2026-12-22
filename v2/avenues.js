@@ -1,11 +1,10 @@
 import * as T from 'three'
-import data from './map.json'
 import {canvas,drawPath} from './world.js'
 import {flowers} from './blossoms.js'
 import {lines} from './transit.js'
 
 // 先把地物、路肩和已有地面摆件投到同一张一米网格上，再沿路试放。
-function survey(scene){
+function survey(scene,data,yq,stops){
   const w=2700,h=2220,c=canvas(w,h)
   c.lineCap=c.lineJoin='round'
   c.fillRect(0,0,w,h)
@@ -24,12 +23,17 @@ function survey(scene){
   }
   function space(x,z,r){c.fillRect(x-r,z-r,2*r,2*r)}
   for(const [x,z,k] of data.trees)space(x,z,.021*k+.48)
-  for(const f of flowers)space(f.x-f.depth*Math.sin(f.yaw),f.z-f.depth*Math.cos(f.yaw),14)
-  for(const line of lines)for(const s of line.stops)space(s.x,s.z,8)
-  for(const [x,z,r] of [[1540,1943,49],[1334,1229,22],[2001,1276,23],[2206,1028,20],
-    [1833,572,27],[2222,1197,27],[1840,1177,27],[2005,876,24],[1349,1072,17],[2220,950,20],
-    [1491,1962,12],[561,1474,12],[2122,1384,12],[1289,1210,12],
-    [1215,1495,12],[1983,1470,12],[1802,716,12]])space(x,z,r)
+  for(const s of stops)space(s.x,s.z,10)
+  if(yq){
+    space(1614,1375,27);space(1353,1279,18)
+  }else{
+    for(const f of flowers)space(f.x-f.depth*Math.sin(f.yaw),f.z-f.depth*Math.cos(f.yaw),14)
+    for(const line of lines)for(const s of line.stops)space(s.x,s.z,8)
+    for(const [x,z,r] of [[1540,1943,49],[1334,1229,22],[2001,1276,23],[2206,1028,20],
+      [1833,572,27],[2222,1197,27],[1840,1177,27],[2005,876,24],[1349,1072,17],[2220,950,20],
+      [1491,1962,12],[561,1474,12],[2122,1384,12],[1289,1210,12],
+      [1215,1495,12],[1983,1470,12],[1802,716,12]])space(x,z,r)
+  }
   // 路灯、野餐小景、草丛的底座是使用世界坐标的实例方块。
   for(const m of scene.children){
     if(!m.isInstancedMesh||m.geometry.type!=='BoxGeometry')continue
@@ -52,8 +56,8 @@ function survey(scene){
   }
 }
 
-export function avenues(scene,world){
-  const fits=survey(scene),cells=new Map(),batches=[]
+export function avenues(scene,world,data,yq,stops){
+  const fits=survey(scene,data,yq,stops),cells=new Map(),batches=[]
   let seed=503
   const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
   const pick=a=>a[Math.floor(rnd()*a.length)]

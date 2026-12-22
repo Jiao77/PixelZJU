@@ -1,5 +1,4 @@
 import * as T from 'three'
-import routes from './routes.json'
 import {token} from './tokens.js'
 import {music} from './audio.js'
 
@@ -9,7 +8,13 @@ const courses=[
   {index:2,name:'食堂出发',beats:9,pace:23},
   {index:9,name:'玉湖晨风',beats:16,pace:27},
   {index:0,name:'冲过阳明桥',beats:21,pace:30}
-].map(({index,name,beats,pace})=>{
+]
+const hillCourses=[
+  {index:0,name:'初入玉泉',beats:8,pace:19},
+  {index:2,name:'赶到教七',beats:17,pace:24},
+  {index:3,name:'穿过林荫道',beats:13,pace:22}
+]
+function course({index,name,beats,pace},routes){
   const {path,name:route}=routes[index]
   const legs=[]
   let length=0
@@ -27,8 +32,8 @@ const courses=[
   }
   const yaw=Math.atan2(path[0]-path.at(-2),path[1]-path.at(-1))
   return {index,name,route,beats,pace,length,point,yaw,step:length/beats,id:'cycling-'+index+'-'}
-})
-export const awards=new Set(courses.flatMap(r=>tiers.map((_,i)=>r.id+i)))
+}
+export const awards=new Set([...courses,...hillCourses].flatMap(r=>tiers.map((_,i)=>'cycling-'+r.index+'-'+i)))
 
 function ribbons(scene){
   const node=new T.Object3D(),mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),180)
@@ -66,7 +71,7 @@ function ribbons(scene){
   }
 }
 
-export function rush(scene,model,stroll,onStop){
+export function rush(scene,model,rainbow,onStop){
   const streak=ribbons(scene),wing=token('wing'),tex=new T.CanvasTexture(wing)
   tex.magFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace
   const star=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}))
@@ -105,7 +110,7 @@ export function rush(scene,model,stroll,onStop){
   button.onclick=e=>{if(!e.detail)tap()}
   function update(dt,t,ride){
     const s=state
-    if(!s){streak(dt,model.position,ride&&stroll.rainbow,true);return}
+    if(!s){streak(dt,model.position,ride&&rainbow(),true);return}
     const {r}=s
     if(s.wait>0)s.wait=Math.max(0,s.wait-dt)
     else{
@@ -117,7 +122,8 @@ export function rush(scene,model,stroll,onStop){
     model.position.set(x,.057,z)
     if(s.meters<r.length)model.rotation.y=Math.atan2(x1-x,z1-z)
     model.userData.pose(t,s.wait===0,s.boost>0,false,true)
-    streak(dt,model.position,s.boost>0||stroll.rainbow,stroll.rainbow||s.combo>=3)
+    const unlocked=rainbow()
+    streak(dt,model.position,s.boost>0||unlocked,unlocked||s.combo>=3)
     const u=s.meters/r.step
     if(u>s.next+.81&&s.next<r.beats){
       s.combo=0;s.next++;s.feedback=.48;cue.textContent='错过啦'
@@ -172,7 +178,8 @@ export function cyclingMenu({win,content,modal,line,control,record,begin}){
   function open(){
     modal('race','早八冲刺')
     line('自行车会沿上课路线前进。等星星滑进黄框，按空格或点「冲刺」加速。连续接住三颗星就会拖出彩虹。')
-    for(const [i,r] of courses.entries()){
+    for(const [i,options] of (control.world.yq?hillCourses:courses).entries()){
+      const r=course(options,control.world.routes)
       const rank=best(r),b=choice('',()=>launch(r))
       b.dataset.course=i;b.className='race-option'
       const meta=document.createElement('span')

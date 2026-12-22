@@ -1,10 +1,11 @@
-import {places,canvas,drawPath} from './world.js'
+import {canvas,drawPath} from './world.js'
 import {openAtlas} from './atlas.js'
-import data from './map.json'
+import {yuquanStamp} from './yuquanStamps.js'
+import {sticker} from './keepsakes.js'
+import {travelDesk,stopTitle} from './intercampus.js'
 import {CampusArt} from './buildings.js'
 import {Sprites} from './sprites.js'
 import {music} from './audio.js'
-import {sites,blooms} from './adventure.js'
 import {journal} from './journal.js'
 import {cyclingMenu,awards} from './race.js'
 import {teamRoom} from './team.js'
@@ -59,24 +60,25 @@ function icon(el,key){
   el.replaceChildren(c.canvas)
 }
 const shotSizes=[[256,86],[256,130],[206,100],[210,115],[192,95],[180,105]]
-function art(i){
+function art(i,world){
+  if(world.yq)return yuquanStamp(i)
   const [w,h]=shotSizes[i], c=canvas(w,h)
-  CampusArt[places[i].id](c,w/2,h)
+  CampusArt[world.places[i].id](c,w/2,h)
   return c.canvas
 }
 const names=canvas(2,2)
-const streets=data.roads.filter(r=>r[3]).sort((a,b)=>b[4]-a[4]).map(([w,,r,n])=>[w+2,drawPath([r],false),n])
-function localName(x,z){
-  for(const [width,path,name] of streets){
+function localName(x,z,world){
+  for(const [width,path,name] of world.streets){
     names.lineWidth=width
     if(names.isPointInStroke(path,x,z))return name
   }
-  let nearest=78,title=x<1480?'西区林荫道':'东区林荫道'
-  for(const b of data.buildings){
+  let nearest=78,title=world.yq?'老和山麓':x<1480?'西区林荫道':'东区林荫道'
+  for(const b of world.data.buildings){
     if(!b.n||b.s==='CMAB')continue
     const d=Math.hypot(x-b.c[0],z-b.c[1])
     if(d<nearest){nearest=d;title=b.n}
   }
+  if(world.yq)return title
   if(nearest>55&&x>1010&&x<1490&&z>1140&&z<1520)return '中心湖畔'
   if(nearest>49&&x>1950&&x<2195&&z>1060&&z<1575)return '启真湖畔'
   return title
@@ -95,31 +97,64 @@ function action(title,cmd){
 function line(words,cls=''){
   const p=document.createElement('p');p.className=cls;p.textContent=words;content.append(p);return p
 }
-export function HUD(world,player,control){
-  const c=$('#mini').getContext('2d'),atlas=world.atlas,area=$('#area'),act=$('#act')
+export function HUD(player,control){
+  const c=$('#mini').getContext('2d'),area=$('#area'),act=$('#act')
   c.imageSmoothingEnabled=false
+  $('#travel i').append(sticker({kind:'bus',color:'#1389a2'}))
   document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon))
-  const storageKey='zjg.team.stamps.v1'
-  const stamps=new Set()
-  const {found}=control.stroll
-  const ids=new Set([...sites.map(p=>p.id),...blooms.map(p=>'petal-'+p.id)])
-  function restore(id){
-    if(places.some(p=>p.id===id))stamps.add(id)
-    if(ids.has(id)||awards.has(id))found.add(id)
+  let world,atlas,places,stamps,storageKey,found,notebook
+  function restore(target,id){
+    if(target.places.some(p=>p.id===id))target.stamps.add(id)
+    if(target.ids.has(id)||awards.has(id))target.stroll.found.add(id)
   }
   let blocked=false
   let sound=false,hour=0,riding=false,timer,closest,focus,lastPrompt
   const count=()=>$('#count').textContent=stamps.size+'/6'
-  // 个人集章进度留在本地，联机不交换存档。
-  try{
-    const saved=localStorage.getItem(storageKey)
-    if(saved)for(const id of saved.split(','))restore(id)
+  function storageError(error){
+    console.error(error)
+    blocked=true
+    if(win.open)line('无法同步，进度仅在本次游玩中保留。','note')
+    else notify('无法同步，进度仅在本次游玩中保留。')
+  }
+  async function album(target){
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])
+    const id=await user?.id()
+    if(!db||!id)throw new Error('此视图不支持个人存档')
+    const collection=db.collection('players/'+id+(target.yq?'/yuquan':'/stamps'))
+    collection.onSnapshot(snapshot=>{
+      for(const doc of snapshot.docs)if(doc.data().visited===true)restore(target,doc.id)
+      if(world===target)count()
+    },storageError)
+    return collection
+  }
+  function enter(){
+    world=control.world
+    ;({atlas,places,stamps}=world)
+    storageKey=world.yq?'yq.team.stamps.v1':'zjg.team.stamps.v1'
+    world.streets??=world.data.roads.filter(r=>r[3]).sort((a,b)=>b[4]-a[4]).map(([w,,r,n])=>[w+2,drawPath([r],false),n])
+    const {sites,blooms}=world.stroll.album
+    found=world.stroll.found
+    world.ids??=new Set([...sites.map(p=>p.id),...blooms.map(p=>'petal-'+p.id)])
+    // 切换校区不清空内存中的进度；浏览器禁止存储时仍能来回游玩。
+    if(window.claude){
+      world.album??=album(world).catch(storageError)
+    }else try{
+      const saved=localStorage.getItem(storageKey)
+      if(saved)for(const id of saved.split(','))restore(world,id)
+    }catch(e){if(e.name!=='SecurityError')throw e;blocked=true}
     count()
-  }catch(e){if(e.name!=='SecurityError')throw e;blocked=true}
+    $('#campusName').textContent=world.name
+    $('#travel span').textContent=world.yq?'去紫金港':'去玉泉'
+    $('#journal').title=world.yq?'校猫、花笺与夜游 C':'猫、花与校园巴士 C'
+    notebook=journal({win,content,modal,line,control,record,notify,setHour,run,atlas,clearTrip})
+    team.syncCampus()
+  }
   function record(id){
     if(stamps.has(id)||found.has(id))return
-    restore(id);count()
-    if(!blocked){
+    restore(world,id);count()
+    if(world.album){
+      world.album.then(collection=>collection?.doc(id).set({visited:true})).catch(storageError)
+    }else if(!blocked){
       try{localStorage.setItem(storageKey,[...stamps,...found].join(','))}
       catch(e){if(!['SecurityError','QuotaExceededError'].includes(e.name))throw e;blocked=true}
     }
@@ -157,7 +192,6 @@ export function HUD(world,player,control){
     hour=i;control.hour(i);icon($('nav [data-action="hour"] i'),['sun','dusk','moon'][i])
   }
   function clearTrip(){chooseRoute(null);if(riding)run('bike')}
-  const notebook=journal({win,content,modal,line,control,record,notify,setHour,run,atlas,clearTrip})
   const raceMenu=cyclingMenu({win,content,modal,line,control,record,begin:clearTrip})
   function start(plan,byBike){
     win.close()
@@ -171,10 +205,11 @@ export function HUD(world,player,control){
     notify(matchMedia('(pointer:coarse)').matches?'自动寻路中 · 推动摇杆可接管':'自动寻路中 · 按 WASD 接管，B 切换骑行',2300)
   }
   function map(yaw){
-    modal('map','紫金港 · 校园地图')
+    modal('map',world.name+' · 校园地图')
+    $('#mapTransfer').textContent=world.yq?'去紫金港':'去玉泉'
     const t=control.travel
     const auto=t&&{name:t.name,path:[player.x,player.z,...t.path.slice(t.next)],length:t.remaining}
-    openAtlas({content,atlas,player,team,yaw,mapAngle:control.mapAngle,places,stamps,route,onRoute:chooseRoute,auto,plan:control.plan,start,
+    openAtlas({world,content,atlas,player,team,yaw,mapAngle:control.mapAngle,places,stamps,route,onRoute:chooseRoute,auto,plan:control.plan,start,
       go(i){
         win.close()
         chooseRoute(null)
@@ -184,9 +219,14 @@ export function HUD(world,player,control){
       }
     })
   }
-  const team=teamRoom({win,content,control,modal,notify,player,places,start,
+  const team=teamRoom({win,content,control,modal,notify,player,start,
     meet(point){
       const yaw=control.yaw()
+      if(point.yq!==world.yq){
+        win.close()
+        control.transfer(null,{x:point.x+2.6*Math.cos(yaw),z:point.z-2.6*Math.sin(yaw),yaw,zoom:.65,name:point.name})
+        return
+      }
       const spot=world.land(point.x+2.6*Math.cos(yaw),point.z-2.6*Math.sin(yaw))
       if(!spot)return '附近没有可以会合的空地'
       if(control.buses.active)control.alight()
@@ -197,6 +237,20 @@ export function HUD(world,player,control){
       notify('已到 '+point.name+' 身边 · 按 P 拍合影')
     }
   })
+  function transfer(here){
+    travelDesk({world,player,content,modal,here,
+      cycle(stop){
+        const plan=control.plan({...stop,name:stop.name+'校车站'})
+        if(plan.error){content.querySelector('.ticket-foot').textContent=plan.error;return}
+        start(plan,true)
+      },
+      teleport(trip){
+        win.close()
+        if(trip&&riding)run('bike')
+        control.transfer(trip)
+      }
+    })
+  }
   function guide(xx,zz){
     const auto=control.travel
     if(!route&&!auto)return
@@ -226,12 +280,12 @@ export function HUD(world,player,control){
     if(trip.textContent!==msg)trip.textContent=msg
   }
   function book(){
-    modal('book','紫金港集章册　'+stamps.size+' / 6')
+    modal('book',world.name+'集章册　'+stamps.size+' / 6')
     const list=document.createElement('div');list.className='cards';content.append(list)
     places.forEach(({name,id},i)=>{
       const b=document.createElement('button')
       b.className='badge'+(stamps.has(id)?' got':'')
-      b.append(art(i),name);b.onclick=()=>detail(i,false)
+      b.append(art(i,world),name);b.onclick=()=>detail(i,false)
       list.append(b)
     })
     line(stamps.size===6?'六枚印章集齐了！去拍一张带有纪念印章的明信片吧。':'点开地标看线索，到达后按 F 或点屏幕提示盖章。','note')
@@ -244,12 +298,12 @@ export function HUD(world,player,control){
       record(p.id);music.fx('stamp')
     }
     modal('stamp',p.name+'　'+(visit&&!unlocked?'盖章成功':unlocked?'已盖章':'待探索'))
-    const image=art(i);image.className='illo';content.append(image)
+    const image=art(i,world);image.className='illo';content.append(image)
     const fresh=visit&&!unlocked
     line(stamps.has(p.id)?p.title:'寻找'+p.name,'stamptitle')
     line(stamps.has(p.id)?p.story:p.hint)
     if(visit){
-      line(stamps.size===6?'已集齐全部印章 · 纪念明信片已解锁':'紫金港集章册　'+stamps.size+' / 6','note')
+      line(stamps.size===6?'已集齐全部印章 · 纪念明信片已解锁':world.name+'集章册　'+stamps.size+' / 6','note')
       if(blocked)line('浏览器无法保存印章，离开后进度将丢失。','note')
       if(fresh&&stamps.size===6)action('拍纪念明信片','photo')
       action('继续漫游','close')
@@ -260,13 +314,16 @@ export function HUD(world,player,control){
   }
   function help(){
     modal('help','漫游指南')
-    line('打开游戏自动进入公共校园，使用随机昵称。按 U 换装、查看伙伴、发短句或切到单人漫游。想跟朋友单独玩，创建六位房间，复制邀请链接发给对方。知道房号的人都可以加入。')
-    line('按 1 到 6 打招呼。按 M 点伙伴名字去会合，靠近后按 P 拍合影。两人同时到达地标附近，就能点亮双人足迹。')
+    line('按 Y 或点左上角的校车，直接传送到另一校区的大门，也可以乘坐校际班车。地图搜「校车」可找站，靠近上车站按 F。两校区各有六枚印章。')
+    if(!document.body.hasAttribute('data-offline')){
+      line(window.claude?'这个试玩页的公共校园只在本机开放。另开一个窗口就能一起玩，也可以在两个窗口输入相同的六位房号。':'打开游戏自动进入公共校园，使用随机昵称。按 U 可以创建房间，复制邀请链接发给朋友。知道房号的人都可以加入。')
+      line('按 U 换装、查看伙伴或跨校会合，按 1 到 6 打招呼。同校区的伙伴可以在地图上找到，靠近后按 P 拍合影。两人同时到达地标附近，就能点亮双人足迹。')
+    }
     line('按 M 打开地图，点地面、地标或搜索结果预览路线，再选「走到这里」或「骑到这里」。小鱼会沿金色箭头自动前进。按 B 切换骑行，按住 Shift 加速。按任一 WASD、方向键、Esc，推动摇杆或点击剩余距离，都能停止自动寻路。')
     line('道路吸附默认开启。靠近道路，单按 W、A、S、D 或方向键就能沿路走，松手即停。路口保持原键优先直行，换成薄荷色路标上的键可转弯。双键斜走、摇杆都能自由离开道路。按 X 开关吸附。')
-    line('按 L 玩「早八冲刺」，在星星滑进黄框时按空格或点「冲刺」。按 C 选「小摊」，收齐四件礼物可让普通骑车也带上彩虹。')
+    line('按 L 玩「早八冲刺」，在星星滑进黄框时按空格或点「冲刺」。在紫金港按 C 选「小摊」，收齐四件礼物可让普通骑车也带上彩虹。')
     line('按 C 打开校园奇遇。遇见一只猫、收集三种花笺，就可以在夜游点点亮星空。去六个地标盖章，还能拍一张集章纪念明信片。')
-    line('奇遇手记里的巴士页可选线路和上车站。车到站会停留片刻，按 F 下车。小地图的橙点是猫，粉点是花，紫点是夜游地，蓝点是车站。','note')
+    line('在紫金港，奇遇手记里的巴士页还能乘坐小白车和求是号，按 F 下车。小地图的橙点是猫，粉点是花，紫点是夜游地，浅蓝点是巴士站，青绿方块是校际班车站。','note')
     const list=document.createElement('div');list.className='shortcuts';content.append(list)
     for(const [k,v] of [['WASD','移动'],['Shift','奔跑'],['空格','跳跃'],['B','骑车 / 下车'],['F','互动 / 盖章'],['横拖','转动视角'],['Q / E','左右旋转'],['滚轮','缩放'],['K','看建筑'],['G','全校鸟瞰'],['V','俯瞰附近'],['M','地图传送'],['J','查看集章册'],['P','拍明信片'],['T','切换时段'],['N','开关音乐'],['R','回正视角'],['Esc','关闭窗口']]){
       const s=document.createElement('span'),key=document.createElement('kbd')
@@ -296,7 +353,7 @@ export function HUD(world,player,control){
     pic.fillStyle=navy;pic.font=Math.round(w*.032)+'px Pixel';pic.textBaseline='middle'
     pic.fillText('像素浙大  /  '+area.textContent,pad,h+pad+footer/2,w*.48)
     pic.textAlign='right';pic.fillStyle=stamps.size===6?'#be4337':'#406184';pic.font=Math.round(w*.025)+'px Pixel'
-    const caption=group?.length===1?team.name+'  &  '+group[0]:group?.length?'紫金港同行  ·  '+(group.length+1)+' 人':stamps.size===6?'✦ 紫金港全景纪念 ✦':'ZJU  ·  ZIJINGANG'
+    const caption=group?.length===1?team.name+'  &  '+group[0]:group?.length?world.name+'同行  ·  '+(group.length+1)+' 人':stamps.size===6?'✦ '+world.name+'全景纪念 ✦':'ZJU  ·  '+(world.yq?'YUQUAN':'ZIJINGANG')
     pic.fillText(caption,w+pad,h+pad+footer/2,w*.49)
     if(stamps.size===6){
       pic.save();pic.translate(w-pad,h-pad*1.2);pic.rotate(-.22)
@@ -308,7 +365,16 @@ export function HUD(world,player,control){
     pic.canvas.id='photo';content.append(pic.canvas)
     const save=action('保存 PNG','save')
     const filename='像素浙大-'+area.textContent+'.png'
-    save.onclick=()=>{
+    save.onclick=async()=>{
+      if(window.claude){
+        const downloads=await window.claude.use('downloads')
+        if(!downloads){line('此视图不支持保存照片。','note');return}
+        save.disabled=true
+        try{await downloads.save({filename,data:await new Promise(done=>pic.canvas.toBlob(done))})}
+        catch(e){if(e.code!=='declined')line('保存失败，请检查下载权限。','note')}
+        finally{save.disabled=false}
+        return
+      }
       const a=document.createElement('a');a.download=filename;a.href=pic.canvas.toDataURL();a.click()
     }
   }
@@ -319,6 +385,7 @@ export function HUD(world,player,control){
       if(cmd==='bike'||cmd==='jump'||cmd==='assist')return
     }
     switch(cmd){
+      case 'transfer':transfer();break
       case 'team':team.show();break
       case 'race':raceMenu();break
       case 'journal':notebook.show();break
@@ -346,7 +413,8 @@ export function HUD(world,player,control){
         notify(['晴日','日落','星夜'][hour],1200);break
       case 'view':if(win.open)win.close();control.view();break
       case 'interact':
-        if(focus?.kind)notebook.meet(focus,true)
+        if(focus?.kind==='coach')transfer(focus)
+        else if(focus?.kind)notebook.meet(focus,true)
         else if(focus)talk(focus)
         else if(!act.hidden&&closest!==undefined)detail(closest,true)
         break
@@ -379,6 +447,12 @@ export function HUD(world,player,control){
       c.fillStyle=stamps.has(p.id)?gold:ivory;c.fillRect((p.x-xx)/2-3,(p.z-zz)/2-3,6,6)
     }
     notebook.mini(c,xx,zz)
+    for(const s of world.stops){
+      const x=Math.round((s.x-xx)/2),z=Math.round((s.z-zz)/2)
+      c.fillStyle=navy;c.fillRect(x-4,z-4,9,9)
+      c.fillStyle=s.drop?'#ccdde8':'#6affce';c.fillRect(x-3,z-3,7,7)
+      c.fillStyle=navy;c.fillRect(x-2,z-2,5,2)
+    }
     team.mini(c,xx,zz)
     drawArrow(c,(px-xx)/2,(pz-zz)/2,control.mapAngle)
     let best=Infinity
@@ -388,16 +462,18 @@ export function HUD(world,player,control){
     })
     const n=places[closest]
     let current=n.name
-    if(best>49)current=localName(px,pz)
+    if(best>49)current=localName(px,pz,world)
     if(destination&&Math.hypot(px-destination.x,pz-destination.z)<28)current=destination.name
-    if(!control.buses.active&&nearby?.kind)current=nearby.kind==='bus'?nearby.name+'站':nearby.place
+    if(!control.buses.active&&nearby?.kind)current=nearby.kind==='coach'?stopTitle(nearby):nearby.kind==='bus'?nearby.name+'站':nearby.place
     if(current!==prevArea||area.textContent!==current){area.textContent=current;prevArea=current}
     focus=nearby
     let prompt=''
-    if((Math.abs(px-1540.6)<42&&Math.abs(pz-1924)<5.2)||best<(closest===0?8.5:closest===2?6:7)){
+    if(nearby?.kind==='coach')prompt=nearby.drop?'查看返程站点':'乘校车 · '+nearby.name
+    else if((!world.yq&&Math.abs(px-1540.6)<42&&Math.abs(pz-1924)<5.2)||best<(closest===0?8.5:closest===2?6:7)){
       focus=null;prompt=(stamps.has(n.id)?'回看 · ':'盖章 · ')+n.name
     }else if(nearby)prompt=nearby.kind?({cat:'摸摸',flower:'赏花 · ',night:'夜游 · ',bus:'乘车 · ',stall:'逛摊 · '})[nearby.kind]+nearby.name:'和'+nearby.name+'聊聊'
     if(prompt!==lastPrompt){act.hidden=!prompt;act.querySelector('span').textContent=prompt;lastPrompt=prompt}
   }
-  return {run,team,update,notify,paused:()=>win.open,cancelRoute:p=>{chooseRoute(null);destination=p}}
+  enter()
+  return {run,team,enter,get hour(){return hour},update,notify,paused:()=>win.open,cancelRoute:p=>{chooseRoute(null);destination=p}}
 }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {avatar,swan} from './avatar.js'
 import {rnd,pick,canvas,texture} from './world.js'
+import {yuquanStudents} from './yuquan.js'
 
 // 沿湖栈道位于水线内侧，中央留出拍照视线。静物按地点批量绘制。
 function furniture(scene){
@@ -174,10 +175,25 @@ function furniture(scene){
   finish()
 }
 
+// 沿玉泉实测路段布置行人，避开不连续的路口和弯道。
+function walks(world){
+  const rows=[]
+  for(const [width,,p] of world.data.roads){
+    if(width<4)continue
+    for(let i=2;i<p.length;i+=2){
+      const x=p[i-2],z=p[i-1],u=p[i],v=p[i+1]
+      if(Math.hypot(x-u,z-v)<39||rows.some(([,a,b])=>Math.hypot(x-a,z-b)<64))continue
+      if(!world.can(x,z)||!world.can(u,v))continue
+      rows.push([1+rows.length%7,x,z,u,v,rows.length%3===0])
+      if(rows.length===30)return rows
+    }
+  }
+  return rows
+}
 export function activity(scene,world){
-  furniture(scene)
+  if(!world.yq)furniture(scene)
   const walkers=[]
-  const students=[
+  const students=world.yq?yuquanStudents:[
     [1,1536.6,1946.8,'小满','想把整座门都拍进去？往后退几步，按 P 就可以留一张明信片。'],
     [2,1544.45,1940.8,'阿远','过门向北，到路口先向西。去中心湖和求是大讲堂的话，骑车会快些。'],
     [3,1329.3,1233.6,'小林','站在台阶下看飞檐，和从空中看屋脊，很不一样。按 V 试试看。'],
@@ -195,7 +211,7 @@ export function activity(scene,world){
     walkers.push({model,name,words,look,x,z,...stroll})
   }
   // 行人和骑行者沿各自路段来回，避免在落点或印章前原地掉头。
-  const routes=[
+  const routes=world.yq?walks(world):[
     [3,1537.35,1876,1537.35,1937.7],[4,1544.5,1872,1544.5,1935,1],
     [7,1506.5,1939,1506.5,1896,1],[5,1573.8,1907,1574.3,1947],
     [4,1310.4,1225.3,1310.4,1237.8],[2,1356,1232.8,1386,1221.5],
@@ -228,7 +244,7 @@ export function activity(scene,world){
       school.setColorAt(9*i+k,new T.Color(c))
     const wake=new T.Mesh(ring,new T.MeshBasicMaterial({color:0xe7fffb,transparent:true,depthWrite:false}))
     wake.rotation.x=-Math.PI/2;lake.add(wake)
-    return {x:i<3?2017:2019,z:i<3?1269:1287,wake}
+    return world.yq?{x:1258,z:1242,wake}:{x:i<3?2017:2019,z:i<3?1269:1287,wake}
   })
   function ripple(t){
     fish.forEach(({x,z,wake},i)=>{
@@ -262,11 +278,11 @@ export function activity(scene,world){
     school.instanceMatrix.needsUpdate=true
   }
   // 水面高度为零。近岸双鹅与远处四只分别走椭圆轨迹，水波留在身后逐圈消散。
-  const swans=[
+  const swans=(world.yq?[]:[
     [2013.9,1276,2.52,2.19],[2018.2,1280.3,2.7,1.98],
     [2027,1265,4.17,3.67],[2032,1288,5.9,4.05],
     [2037,1280,4.9,3.12],[2044,1260,5.99,4.41]
-  ].map(([x,z,rx,rz])=>{
+  ]).map(([x,z,rx,rz])=>{
     const model=swan()
     lake.add(model)
     const rings=[0,1].map(()=>{
@@ -277,9 +293,13 @@ export function activity(scene,world){
     })
     return {model,rings,x,z,rx,rz,speed:.62/Math.sqrt(rx*rz)}
   })
-  const spark=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({color:'#b8efed'}),120)
+  const spark=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({color:'#b8efed'}),world.yq?44:120)
   lake.add(spark)
-  const glints=Array.from({length:spark.count},()=>[2023+rnd()*32,1256+rnd()*37,.43+rnd()*.94])
+  const glints=Array.from({length:spark.count},()=>{
+    if(!world.yq)return [2023+rnd()*32,1256+rnd()*37,.43+rnd()*.94]
+    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*7.45
+    return [1258+r*Math.cos(a),1242+r*Math.sin(a),.25+rnd()*.6]
+  })
   const petals=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),132)
   scene.add(petals)
   petals.frustumCulled=false
@@ -332,7 +352,7 @@ export function activity(scene,world){
       model.userData.pose(t+look*.9,walking,false,false,ride)
     }
     if(lamps.visible)for(const l of lights)l.visible=(l.position.x-p.x)**2+(l.position.z-p.z)**2<105**2
-    lake.visible=(p.x-2028)**2+(p.z-1276)**2<155**2
+    lake.visible=world.yq?(p.x-1258)**2+(p.z-1242)**2<88**2:(p.x-2028)**2+(p.z-1276)**2<155**2
     if(lake.visible){
       ripple(t)
       swans.forEach(({model,rings,x,z,rx,rz,speed},i)=>{

@@ -13,7 +13,7 @@ function readPeer({id,state:p},publicRoom){
     p.x<0||p.x>2700||p.z<0||p.z>2220||p.y< -2||p.y>65||
     !Number.isInteger(p.look)||!colors[p.look]||!Number.isSafeInteger(p.seq))return null
   const {x,y,z,yaw,look,seq}=p
-  return {id,name:nickname(p.name),x,y,z,yaw,look,seq,emote:words.includes(p.emote)?p.emote:'',
+  return {id,name:nickname(p.name),x,y,z,yaw,look,seq,yq:p.yq===true,emote:words.includes(p.emote)?p.emote:'',
     ride:p.ride===true,moving:p.moving===true,sprint:p.sprint===true,bus:p.bus===true,air:p.air===true}
 }
 
@@ -25,7 +25,7 @@ function portrait(look){
   return face
 }
 
-export function teamRoom({win,content,control,modal,notify,player,places,start,meet}){
+export function teamRoom({win,content,control,modal,notify,player,start,meet}){
   const models=classmates(control.scene)
   const button=document.querySelector('#teamButton')
   const $=q=>content.querySelector(q)
@@ -39,6 +39,11 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
   let name=publicName,privateName=publicName,look=random(0,8)
   let room='',target='',peers=[],link=null,clock,retryTimer,retries=0,since=0
   let seq=0,emote='',until=0,last='',offline=''
+  let local=[]
+  function syncCampus(){
+    local=peers.filter(p=>p.yq===control.world.yq)
+    models.sync(local)
+  }
 
   function status(message){
     if(visible())$('#roomStatus').textContent=message
@@ -89,8 +94,11 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
       if(prev?.look!==p.look)row.querySelector('i').style.background=colors[p.look]
       if(prev?.name!==p.name)row.querySelector('b').textContent=p.name
       const action=p.bus?'乘车':p.air?'跳跃':p.ride?'骑车':p.moving?p.sprint?'奔跑':'步行':'停留'
-      const summary=(p.emote||action)+' · '+Math.round(distance(p,player))+' m'
+      const away=p.yq!==control.world.yq
+      const summary=(p.yq?'玉泉':'紫金港')+' · '+(p.emote||action)+(away?'':' · '+Math.round(distance(p,player))+' m')
       if(row.summary!==summary){
+        row.querySelector('.toward').hidden=away
+        row.querySelector('.meet').textContent=away?'跨校会合':'会合'
         row.querySelector('small').textContent=summary
         row.summary=summary
       }
@@ -109,14 +117,15 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
     }
     const changed=next.length!==peers.length
     peers=next
-    models.sync(peers)
+    syncCampus()
     if(win.open&&win.dataset.type==='map')content.dispatchEvent(new Event('mates'))
     if(changed)count()
     roster()
   }
   function showFootprints(){
     if(!visible()||!$('#steps'))return
-    $('#totalSteps').textContent=footprints.size+' / '+places.length
+    const {places}=control.world
+    $('#totalSteps').textContent=places.filter(p=>footprints.has(p.id)).length+' / '+places.length
     $('#steps').replaceChildren(...places.map(p=>{
       const tag=document.createElement('span')
       if(footprints.has(p.id))tag.className='lit'
@@ -129,9 +138,9 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
   }
   function tick(){
     if(emote&&performance.now()>until)emote=''
-    for(const site of places){
+    for(const site of control.world.places){
       if(footprints.has(site.id)||distance(site,player)>26)continue
-      const friend=peers.find(p=>distance(site,p)<=26)
+      const friend=local.find(p=>distance(site,p)<=26)
       if(!friend)continue
       footprints.add(site.id);showFootprints()
       status('和 '+friend.name+' 点亮了 '+site.name+' 的双人足迹！')
@@ -143,7 +152,7 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
     clearTimeout(retryTimer)
     clearInterval(clock)
     link?.close();link=null;room='';peers=[];emote=''
-    models.clear();rows.clear()
+    models.clear();rows.clear();local=[]
     if(win.open&&win.dataset.type==='map')content.dispatchEvent(new Event('mates'))
   }
   function disconnected(reason,retry){
@@ -164,12 +173,12 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
     link=openRoom(target,self,initial=>{
       room=target;since=performance.now()
       peers=initial.map(p=>readPeer(p,room===campus)).filter(Boolean)
-      models.sync(peers);count()
+      syncCampus();count()
       if(win.open&&win.dataset.type==='map')content.dispatchEvent(new Event('mates'))
       if(visible())show()
       else if(!win.open){
         if(retries)notify('已重新连接')
-        else if(room!==campus)notify('房间 '+room+' · 按 U 复制邀请链接',3000)
+        else if(room!==campus)notify('房间 '+room+(window.claude?' · 按 U 查看房号':' · 按 U 复制邀请链接'),3000)
       }
       clock=setInterval(tick,250)
     },receive,disconnected)
@@ -180,17 +189,20 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
     target=code;offline='';retries=0
     name=valid(code)?privateName:publicName
     if(visible())win.close()
-    const url=new URL(location.href)
-    if(valid(code))url.searchParams.set('room',code)
-    else url.searchParams.delete('room')
-    if(url.href!==location.href)history.replaceState(null,'',url)
+    if(!window.claude){
+      const url=new URL(location.href)
+      if(valid(code))url.searchParams.set('room',code)
+      else url.searchParams.delete('room')
+      if(url.href!==location.href)history.replaceState(null,'',url)
+    }
     count()
     if(target)connect()
     else notify('已切换至单人漫游，按 U 可重新联机')
   }
   function begin(){
     control.dress(look)
-    enter(valid(invite)?invite:campus)
+    if(document.body.hasAttribute('data-offline'))count()
+    else enter(valid(invite)?invite:campus)
   }
   function say(i){
     if(!room){notify('按 U 加入房间后就能打招呼');return}
@@ -214,8 +226,16 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
     }
   }
   async function copy(){
-    const text=room===campus?location.origin+'/':location.origin+'/?room='+room
     const box=$('#inviteText')
+    if(window.claude){
+      box.hidden=false;box.value=room;box.select()
+      status('在本机另一个窗口打开此页，输入相同房号。')
+      return
+    }
+    const url=new URL('/',location.origin)
+    if(room!==campus)url.searchParams.set('room',room)
+    if(control.world.yq)url.searchParams.set('campus','yuquan')
+    const text=url.href
     if(navigator.clipboard){
       try{
         await navigator.clipboard.writeText(text)
@@ -251,12 +271,18 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
       '<label class="nickname">房间昵称<input id="roomName" maxlength="8" autocomplete="off" placeholder="最多 8 个字"><button id="renameRoom">改名</button></label>'+
       '<div class="campusActions"><button id="retryRoom">重新连接</button><button id="returnCampus">回公共校园</button></div>'
     $('#roomCode').textContent=room===campus?'公共校园':group?room:!target?'单人漫游':offline?'当前离线':'正在连接…'
-    $('#copyCode').hidden=!room
+    $('#copyCode').hidden=!room||window.claude&&!group
+    if(window.claude)$('#copyCode').textContent='查看房号'
     $('#copyCode').onclick=copy
     $('#leaveRoom').hidden=!target
     $('#leaveRoom').onclick=()=>enter('')
     $('.selfRow b').textContent=name
     wardrobe()
+    if(document.body.hasAttribute('data-offline')){
+      for(const row of content.querySelectorAll('.joinLine,.nickname,.campusActions'))row.remove()
+      status('单机版可换装。运行本地联机服务后可以邀请伙伴。')
+      return
+    }
     $('#roomName').value=privateName
     if(valid(target))$('#joinCode').value=target
     $('#renameRoom').hidden=!group
@@ -275,7 +301,7 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
       '<h3>打个招呼</h3><div id="phrases"></div><h3>双人足迹 <span id="totalSteps"></span></h3>'+
       '<div id="steps"></div><div class="roomTip">和伙伴一起到达地标，点亮星星。靠近后按 P 合影。</div>'
     content.append(section)
-    $('#waiting').textContent=group?'把邀请链接发给朋友，对方点开就能加入。':'公共校园使用随机昵称。创建房间后可用自己的昵称。'
+    $('#waiting').textContent=window.claude?'在本机另一个窗口打开同一试玩页，即可进入公共校园或凭房号加入。':group?'把邀请链接发给朋友，对方点开就能加入。':'公共校园使用随机昵称。创建房间后可用自己的昵称。'
     words.forEach((text,i)=>{
       const btn=document.createElement('button')
       btn.innerHTML='<kbd>'+(i+1)+'</kbd>'
@@ -288,5 +314,5 @@ export function teamRoom({win,content,control,modal,notify,player,places,start,m
   window.addEventListener('pageshow',event=>{
     if(event.persisted&&target)enter(target)
   })
-  return {begin,show,say,update:models.update,mini:models.mini,get peers(){return peers},get name(){return name}}
+  return {begin,show,say,syncCampus,update:models.update,mini:models.mini,get peers(){return local},get name(){return name}}
 }

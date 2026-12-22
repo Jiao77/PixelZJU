@@ -1,10 +1,8 @@
-import {cats,blooms,dates,sites} from './adventure.js'
 import {lines} from './transit.js'
 import {sticker} from './keepsakes.js'
 import {music} from './audio.js'
 import {vendors} from './stalls.js'
 
-const tabs=[['校猫',cats],['花笺',blooms],['夜游',dates],['巴士',lines],['小摊',vendors]]
 function item(parent,tag,cls,words){
   const el=document.createElement(tag)
   if(cls)el.className=cls
@@ -18,10 +16,15 @@ function button(parent,cls,words,click){
   return b
 }
 export function journal({win,content,modal,line,control,record,notify,setHour,clearTrip,run,atlas}){
-  const {stroll,buses}=control,{found}=stroll
+  const {stroll,buses,world}=control,{found}=stroll
+  const {cats,blooms,dates,sites}=stroll.album
+  const tabs=[['校猫',cats],['花笺',blooms],['夜游',dates],[world.yq?'校车':'巴士',lines]]
+  if(!world.yq)tabs.push(['小摊',vendors])
   const count=arr=>arr.filter(p=>found.has(p.id)).length
   const buddy=document.querySelector('#friend')
-  document.querySelector('#journal i').append(sticker(cats[6]))
+  document.querySelector('#journal i').replaceChildren(sticker(cats[world.yq?0:6]))
+  buddy.hidden=!stroll.companion
+  if(stroll.companion)buddy.replaceChildren(sticker(stroll.companion),stroll.companion.name+' · 同行中')
   buddy.onclick=()=>meet(stroll.companion)
   let page=0,service=0
   function task(){
@@ -44,9 +47,11 @@ export function journal({win,content,modal,line,control,record,notify,setHour,cl
     notify(p.place+' · '+p.name,1450)
   }
   function show(i=page){
+    if(i===3&&world.yq){run('transfer');return}
     page=i
     modal('journal','校园奇遇　'+count(sites)+' / '+sites.length)
     const row=item(content,'div','j-tabs')
+    row.style.gridTemplateColumns='repeat('+tabs.length+',1fr)'
     tabs.forEach(([name,arr],k)=>{
       const b=button(row,k===i?'current':'',name,()=>show(k))
       b.dataset.tab=k;b.setAttribute('aria-pressed',k===i)
@@ -64,11 +69,13 @@ export function journal({win,content,modal,line,control,record,notify,setHour,cl
       item(b,'span','',p.name);item(b,'small','',p.product||p.place)
       if(met)item(b,'span','j-check',p===stroll.companion?'♥':'✓')
     }
-    if(i===4)grid.classList.add('market')
+    if(world.yq)line(['三只原创小猫住在玉泉。认识一只后，就能邀请它在这里散步。','玉泉的花在游戏里同时盛开，收集三张花笺就能和猫一起去看星星。','在竺可桢像旁按 F，让星光照亮林荫大道。'][i],'note')
+    else if(i===4)grid.classList.add('market')
     else line(['前六只取材自浙大动保协会 2014 年的档案，后三只是原创伙伴。相遇点为游戏设定。','花期参考紫金港赏花资料。这里的花会一起盛开，随时都能去看。','先到草地上走一走。解锁后按 F，让心形星光出现在身边。'][i],'note')
     line('点图案去附近，按 F 或点屏幕提示互动。亮起的图案可以重温。','note')
   }
   function boardMenu(station){
+    button(content,'crosslink','校际班车　紫金港 → 玉泉　›',()=>run('transfer'))
     if(station){
       const first=lines.findIndex(l=>l.stops.some((s,i)=>s.name===station.name&&(l.loop||i<l.stops.length-1)))
       if(first>=0)service=first

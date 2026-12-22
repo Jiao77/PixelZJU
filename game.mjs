@@ -9,11 +9,11 @@ const inRange=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b
 function pose(p,room){
   if(!p||typeof p.name!=='string'||!p.name.trim()||[...p.name].length>8||
      /[\p{Cc}\p{Cf}]/u.test(p.name)||(room==='campus'&&!/^小鱼\d{4}$/.test(p.name)))return null
-  const {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq}=p
+  const {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq,yq=false}=p
   if(!inRange(x,0,2700)||!inRange(y,-2,65)||!inRange(z,0,2220)||!Number.isFinite(yaw)||
      !Number.isInteger(look)||!inRange(look,0,7)||!Number.isSafeInteger(seq)||
-     !phrases.has(emote)||![moving,sprint,air,ride,bus].every(v=>typeof v==='boolean'))return null
-  return {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq}
+     !phrases.has(emote)||![moving,sprint,air,ride,bus,yq].every(v=>typeof v==='boolean'))return null
+  return {name,x,y,z,yaw,look,moving,sprint,air,ride,bus,emote,seq,...(yq&&{yq})}
 }
 
 function acceptsGzip(header=''){
@@ -30,7 +30,7 @@ function send(peer,text){
 
 // 公共校园每批只传发生变化的玩家。传输位置取厘米精度，进房和服务端仍保留完整快照。
 function pack({id,state:p}){
-  const flags=+p.moving | p.sprint<<1 | p.air<<2 | p.ride<<3 | p.bus<<4
+  const flags=+p.moving | p.sprint<<1 | p.air<<2 | p.ride<<3 | p.bus<<4 | p.yq<<5
   const round=v=>Math.round(v*100)/100
   return [id,round(p.x),round(p.y),round(p.z),round(p.yaw),p.look,flags,p.emote,p.seq]
 }
@@ -40,7 +40,7 @@ function pack({id,state:p}){
 function nearby({id,state},rows){
   const selected=[],distances=[]
   for(const row of rows){
-    if(row[0]===id)continue
+    if(row[0]===id||!!(row[6]&32)!==!!state.yq)continue
     const d=(state.x-row[1])**2+(state.z-row[3])**2
     if(d>120**2||selected.length===24&&d>=distances[23])continue
     let i=Math.min(selected.length,23)

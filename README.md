@@ -1,8 +1,20 @@
 # 像素浙大 · PixelZJU
 
-**[直接进校](https://zju.jiao77.com/) · [报告问题](https://github.com/Jiao77/PixelZJU/issues) · [玩法与地图资料](v2/README.md)**
+**[公测网站](https://zju.jiao77.com/) · [报告问题](https://github.com/Jiao77/PixelZJU/issues) · [玩法与地图资料](v2/README.md)**
 
-从南大门出发，沿启真湖骑到东教，或者带上紫云阿三去志华园看樱花。这个非官方的紫金港校园小游戏覆盖东西区，支持单人漫游、公共校园和好友房间。浏览器需要支持 WebGL 2。
+从紫金港南大门出发，沿启真湖骑到东教，或坐校车去玉泉，在老和山脚的图书馆前看日落。这款非官方校园小游戏支持单人漫游、公共校园和好友房间，浏览器需要支持 WebGL 2。
+
+## 玉泉 DLC
+
+从[玉泉正门](https://zju.jiao77.com/?campus=yuquan)或[紫金港南大门](https://zju.jiao77.com/)进入公测服。已经打开的旧版页面刷新一次即可，原浏览器中的紫金港收集进度会保留。想离线游玩，可以按下方步骤构建，再打开 `outputs/像素浙大-玉泉DLC.html`。
+
+| 玉泉正门 | 四舍南侧 |
+| --- | --- |
+| ![玉泉正门](screenshots/yuquan-gate.png) | ![研究生一号班车](screenshots/yuquan-coach.png) |
+
+按 **Y** 或点左上角的校车，直接传送到另一校区的大门，或者选站乘车。想自己去站台，可以按 **M** 搜「校车」，骑到站牌旁按 **F**。玉泉在四舍南侧上车，紫金港分设上车站和下车点。游戏随到随发，站点选择和实际班次的区别见[校际班车说明](references/校际班车.md)。
+
+两校区各有六枚地标章，进度分开保存。到玉泉后可以按 **K** 看建筑，按 **C** 找松子、墨点和豆花，或按 **L** 挑战从四舍南侧赶到教七。联机时按 **U** 可以直接去另一校区与伙伴会合。
 
 ![像素浙大里的启真湖两岸](screenshots/lake.jpg)
 
@@ -39,13 +51,17 @@ npm start
 
 浏览器打开 [http://127.0.0.1:18787/](http://127.0.0.1:18787/)。前端生成在 `public/index.html`，修改后需要重新构建并重启服务。用两个浏览器窗口可以测试联机。自行部署时将 `ORIGIN` 设为浏览器访问的完整源地址，例如 `https://game.example.org`，反向代理需保留 Host 并允许 `/play` 升级为 WebSocket。
 
+从[玉泉正门](http://127.0.0.1:18787/?campus=yuquan)进入可直接开始探索新地图。构建命令同时生成离线 HTML。
+
 - `npm test` 在临时端口验证服务端协议、房间隔离和位置同步。
+- `node v2/verify.mjs` 校验两校区的落点、碰撞和自动寻路。
+- `node v2/campus.test.mjs` 在本机启动临时服务，验证双校区切换、校车往返、独立进度与跨校区会合。两个浏览器测试都需要 Chrome。
 - `node smoke.mjs http://127.0.0.1:18787/` 使用已安装的 Chrome 验证桌面与手机模拟端。
 - `node crowd.mjs` 启动独立的本机服务，使用一个 Chrome 页面和 499 个模拟客户端检查满员场景。
 
 ## 目录
 
-- `v2/` 是客户端。地图、寻路和角色控制分别见 `map.json`、`navigation.js`、`play.js`。
+- `v2/` 是客户端。两张地图在 `map.json` 和 `yuquan.json`。寻路、角色控制和校际班车分别见 `navigation.js`、`play.js` 和 `intercampus.js`。
 - `server.mjs` 和 `game.mjs` 负责 HTTP 与 WebSocket。房间存在单个进程内，公共校园上限为 500 人，六位房号的小房间上限为 10 人。人多时优先绘制附近 20 位伙伴。
 - `geo/` 存放地理数据和处理脚本，`references/` 记录建筑、猫和植物的参考资料。重建地图的方法见[开发说明](v2/README.md#构建与校验)。
 

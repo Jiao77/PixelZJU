@@ -6,6 +6,7 @@ import {flowers} from './blossoms.js'
 import {nights} from './picnics.js'
 import {sticker} from './keepsakes.js'
 import {vendors} from './stalls.js'
+import {yuquanCats,yuquanFlowers,yuquanNights} from './yuquan.js'
 
 const friends=[
   {id:'cat-orange',name:'小橘',place:'南大门',x:1543.6,z:1951,coat:'orange',color:'#ffa64c',hint:'刚进游戏，往校门方向看。小橘就在石板路右边。',story:'喵～ 它蹭了蹭你的鞋尖，低头去追地上的花瓣。'},
@@ -22,6 +23,8 @@ export const cats=[...campusCats,...friends].map(p=>({...p,kind:'cat'}))
 export const blooms=flowers.map(p=>({...p,kind:'flower'}))
 export const dates=nights.map(p=>({...p,kind:'night',id:'night-'+p.id,story:tales[p.id],color:'#b992ff',yaw:Math.PI/4}))
 export const sites=[...cats,...blooms,...dates,...vendors]
+const yuquan={cats:yuquanCats,blooms:yuquanFlowers,dates:yuquanNights,sites:[...yuquanCats,...yuquanFlowers,...yuquanNights]}
+const zijingang={cats,blooms,dates,sites}
 function bubble(p){
   const c=canvas(34,36)
   function r(x,y,w,h,v){c.fillStyle=v;c.fillRect(x,y,w,h)}
@@ -60,6 +63,8 @@ function constellation(scene){
 }
 
 export function adventure(scene,world){
+  const album=world.yq?yuquan:zijingang
+  const {cats,blooms,sites}=album
   const found=new Set(),flash=constellation(scene),done=bubble(null)
   const props=sites.map(p=>{
     const icon=bubble(p),pin=new T.Sprite(icon)
@@ -122,7 +127,7 @@ export function adventure(scene,world){
     }
     return nearest
   }
-  return {found,tick,follow,get companion(){return companion},get festival(){return festival},
+  return {album,found,tick,follow,get companion(){return companion},get festival(){return festival},
     get rainbow(){return vendors.every(p=>found.has(p.id))},
     celebrate(p){festival=p},get ready(){return cats.some(p=>found.has(p.id))&&blooms.filter(p=>found.has(p.id)).length>=3}}
 }

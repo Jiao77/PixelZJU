@@ -1,5 +1,4 @@
 import * as T from 'three'
-import data from './map.json'
 import {canvas,texture,drawPath,rnd,pick} from './world.js'
 import {pavement} from './pavement.js'
 
@@ -37,12 +36,12 @@ function field(c,kind,p){
   }
   c.restore()
 }
-export function landscape(scene){
+export function landscape(scene,data,yq){
   const w=2700,h=2220,k=1.5,c=canvas(w*k,h*k)
   c.scale(k,k);c.lineJoin=c.lineCap='round'
   c.fillStyle='#99ba92';c.fillRect(0,0,w,h)
   const edgeOfTown=drawPath(data.border)
-  fill(c,edgeOfTown,'#94c966')
+  fill(c,edgeOfTown,yq?'#8fc472':'#94c966')
   edge(c,edgeOfTown,16,'#d0d5bb');edge(c,edgeOfTown,11,'#919d99')
   const pattern=canvas(512,512)
   for(let j=0;j<4600;j++){
@@ -58,17 +57,19 @@ export function landscape(scene){
     }
     squares.push([ring])
   }
-  plaza(1348,1072.5,15,41)
-  plaza(1408,1127,45,11)
-  plaza(1849,1181.5,77,31)
-  plaza(1799,1167,20,19)
-  plaza(2223,1202,14,11)
-  plaza(2212,951,50,15)
-  plaza(2237,974,13,45)
-  plaza(2004,877,42,36,.169)
-  plaza(1953,881,22,25,.169)
-  plaza(1975,947,43,23,.169)
-  plaza(2188,1207,15,21)
+  if(!yq){
+    plaza(1348,1072.5,15,41)
+    plaza(1408,1127,45,11)
+    plaza(1849,1181.5,77,31)
+    plaza(1799,1167,20,19)
+    plaza(2223,1202,14,11)
+    plaza(2212,951,50,15)
+    plaza(2237,974,13,45)
+    plaza(2004,877,42,36,.169)
+    plaza(1953,881,22,25,.169)
+    plaza(1975,947,43,23,.169)
+    plaza(2188,1207,15,21)
+  }
   for(const b of data.buildings)if(['月牙楼','小剧场A座','小剧场B座','基础图书馆','主图书馆'].includes(b.n))edge(c,drawPath(b.p),12,'#e3dbc5')
   for(const [name,p] of data.planned){
     const shape=drawPath(p)
@@ -94,7 +95,7 @@ export function landscape(scene){
     edge(c,p,3,'#d7cca9')
     c.save();c.translate(2,-2);fill(c,p,'rgba(30,57,60,.19)');c.restore()
   }
-  pavement(scene,squares)
+  pavement(scene,squares,data)
   for(const [x,z,scale] of data.trees){c.fillStyle='#5c994c77';c.fillRect(x-1,z-3,scale*.037,scale*.033)}
   const plane=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map:texture(c)}))
   plane.material.map.magFilter=T.LinearFilter

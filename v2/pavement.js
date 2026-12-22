@@ -1,5 +1,4 @@
 import * as T from 'three'
-import data from './map.json'
 
 // 用中心线的法向展开路面。转弯处取相邻两段的平分线，急弯限制斜接长度。
 function street([width,kind,coords,name,bridge]){
@@ -80,7 +79,7 @@ function flagstones(scene,squares){
   mesh.receiveShadow=true;scene.add(mesh)
 }
 
-export function pavement(scene,squares){
+export function pavement(scene,squares,data){
   flagstones(scene,squares)
   const ways=data.roads.map(street),buffers=new Map(),palette=new Map()
   junctions(ways)

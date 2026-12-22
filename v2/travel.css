@@ -1,0 +1,63 @@
+#campusName{font-weight:400}
+#travel{display:flex;align-items:center;gap:7px;font-size:16px;padding:5px 11px 7px;color:var(--navy);background:#ffe196;clip-path:var(--cut)}
+#travel kbd{background:#214361;color:#ffe196;box-shadow:0 2px #b88447}
+#travel i{width:26px;height:24px}
+#travel:hover{background:#fff3c2}
+body.viewing #travel{display:none}
+#mapTransfer{margin-left:auto;margin-right:12px;width:auto;padding:6px 12px;font-size:16px;clip-path:var(--cut);color:var(--navy);background:#ffdc71}
+#window:not([data-type="map"]) #mapTransfer{display:none}
+#window[data-type="transfer"]{width:min(520px,95vw)}
+#window[data-type="transfer"] #content{padding:17px}
+.crosslink,.direct,.ticket-actions button{clip-path:var(--cut);padding:9px 10px;background:#ffe07d;color:var(--navy)}
+.crosslink,.direct{width:100%;margin:0 0 14px;font-size:18px;box-shadow:inset 0 -4px #e4af49}
+.direct:hover,.crosslink:hover{background:#ffeaab}
+.ticket{border:3px solid #254662;background:#fffbdf;box-shadow:0 3px #c8b782}
+.coach-scene{position:relative;overflow:hidden}
+.coach-scene canvas:first-child{display:block;width:100%}
+.coach-scene canvas:last-child{position:absolute;bottom:8%;left:41%;width:19%}
+.ticket-head,.ticket-actions{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.ticket-head{background:#264e70;color:var(--cream);padding:6px 14px}
+.ticket-head strong{font-weight:400;font-size:20px}
+.ticket-head span{color:#ffe28a;font-size:15px}
+.ticket-stops,.ticket-note,.ticket-actions,.ticket-foot{margin:11px 13px}
+.ticket-note{font-size:16px}
+.ticket-stops{display:flex;gap:6px;flex-wrap:wrap}
+.ticket-stops button{background:#ecedda;font-size:15px;color:#274a55;border:2px solid #c8d5c2;padding:5px 8px}
+.ticket-stops button[aria-pressed="true"]{background:#acf2d8;border-color:#247466;color:#164c47}
+.ticket-stops button:before{content:'✓ ';visibility:hidden}
+.ticket-stops button[aria-pressed="true"]:before{visibility:visible}
+.ticket-actions{border-top:2px dashed #dbca96;padding-top:13px}
+.ticket-actions button{padding:8px 5px 10px;flex:1;font-size:16px;box-shadow:inset 0 -4px #132e4a33}
+.ticket-actions .to-stop{background:#e0eef0;white-space:nowrap}
+.ticket-actions .take-coach{background:#16766a;color:#fffbe6}
+.ticket-actions button:hover,.ticket-stops button:hover{filter:brightness(.95)}
+.transport-note,.ticket-foot{font-size:13px;line-height:1.5;color:#466071}
+.transport-note{display:block;margin-top:14px;text-align:center}
+#journey{position:fixed;inset:0;background:#173451ed;color:var(--cream);display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center}
+#journey strong{font-weight:400;font-size:clamp(18px,3vw,27px)}
+.rolling{width:min(540px,90vw);border:4px solid var(--cream);clip-path:var(--cut)}
+.rolling canvas:last-child{animation:cross 1.55s linear both}
+@keyframes cross{from{transform:translateX(-340%)}to{transform:translateX(340%)}}
+@media(max-width:730px),(pointer:coarse){
+  #travel{font-size:14px;padding:3px 9px 4px}
+  #travel i{width:22px;height:20px}
+  #travel kbd{display:none}
+  #location{max-width:calc(100vw - 154px);white-space:nowrap}
+}
+@media(max-width:500px),(max-height:570px){
+  #mapTransfer{font-size:14px;padding:5px 8px;margin-right:8px}
+  #window[data-type="transfer"] #content{padding:11px}
+  #window[data-type="transfer"] h2{font-size:18px}
+  .direct{font-size:16px;margin-bottom:10px}
+  .ticket-stops,.ticket-note,.ticket-actions,.ticket-foot{margin:8px}
+  .ticket-head{padding:6px 8px}
+  .ticket-head strong{font-size:17px}
+  .ticket-stops button,.ticket-actions button,.ticket-note{font-size:14px}
+  .ticket-stops button{padding:4px 5px}
+}
+@media(max-height:500px){
+  .identity{gap:3px}
+  body:not(.racing) #hud .identity button{font-size:13px;padding:3px 8px}
+  #travel i,#journal i,#raceOpen i{height:17px;width:19px}
+  .ticket .coach-scene{display:none}
+}

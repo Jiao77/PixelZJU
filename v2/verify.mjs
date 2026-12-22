@@ -15,7 +15,9 @@ const js=await build({stdin:{contents:`
   import {planner} from './navigation.js'
   import {sites} from './adventure.js'
   import {lines} from './transit.js'
-  const scene=new T.Scene(),sim=build(scene)
+  import {yuquanPoints,yuquanStudents,yuquanCats,yuquanFlowers,yuquanNights} from './yuquan.js'
+  const scene=new T.Scene()
+  let sim=build(scene)
   const invalid=[],start=[],badRoute=[],wrong=[]
   for(const b of data.buildings)if(!sim.can(...b.go))invalid.push(b.n||b.id)
   for(const p of places)if(!sim.can(...p.spawn)||!sim.can(p.x,p.z))start.push(p.name)
@@ -67,10 +69,10 @@ const js=await build({stdin:{contents:`
     }
     if(failed)badRoute.push(r.name)
   }
-  const plan=planner(data.roads,sim)
+  let plan=planner(data.roads,sim)
   const [x,z]=places[0].spawn
   const entrances=data.buildings.map(b=>({x:b.go[0],z:b.go[1],name:b.n||b.id}))
-  const targets=[...places,...sites,...entrances]
+  const targets=[...places,...sites,...entrances,...sim.stops]
   const checkTrip=(from,to)=>{
     const {path,length,error}=plan(from,to)
     if(error){badRoute.push([to.name,error]);return}
@@ -88,6 +90,24 @@ const js=await build({stdin:{contents:`
   for(const dest of targets)checkTrip({x,z},dest)
   for(const r of routes)checkTrip({x:r.path[0],z:r.path[1]},{x:r.path.at(-2),z:r.path.at(-1),name:r.name})
   if(!plan({x,z},{x:0,z:0}).error||!plan({x,z},{x,z}).error)badRoute.push('无效终点')
+  for(const s of sim.stops)if(!sim.can(s.x,s.z))invalid.push(s.id)
+  sim=build(scene,true)
+  plan=planner(sim.data.roads,sim)
+  const points=[...sim.places,...sim.stops,...yuquanCats,...yuquanFlowers,...yuquanNights,
+    ...sim.places.map(p=>({name:p.name+'出生点',x:p.spawn[0],z:p.spawn[1]})),
+    ...sim.data.buildings.map(b=>({name:b.n||b.id,x:b.go[0],z:b.go[1]})),
+    ...yuquanPoints.map(([name,x,z])=>({name,x,z})),
+    ...yuquanStudents.map(([,x,z,name])=>({name,x,z}))]
+  const [eastX,eastZ]=sim.places[0].spawn
+  const origins=[{x:eastX,z:eastZ},sim.stops[0]]
+  let yuquan=0
+  for(const dest of points){
+    if(!sim.can(dest.x,dest.z))invalid.push(dest.name)
+    for(const origin of origins){
+      if(Math.hypot(origin.x-dest.x,origin.z-dest.z)<.5)continue
+      checkTrip(origin,dest);yuquan++
+    }
+  }
   scene.traverse(obj=>{
     if(obj.isMesh){
       const pos=obj.geometry.getAttribute('position')
@@ -95,7 +115,7 @@ const js=await build({stdin:{contents:`
       if(obj.isInstancedMesh&&!Array.from(obj.instanceMatrix.array).every(Number.isFinite))wrong.push(obj.id)
     }
   })
-  window.checks={samples,guided,auto:targets.length+routes.length,badRoute,start,invalid,wrong}
+  window.checks={samples,guided,auto:targets.length+routes.length,yuquan,badRoute,start,invalid,wrong}
 `,resolveDir:resolve('.')},write:false,bundle:true,platform:'browser',format:'iife',minify:true})
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{

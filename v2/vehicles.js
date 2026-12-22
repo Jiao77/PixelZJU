@@ -129,11 +129,11 @@ function shuttle(add,color){
   display(add,'小白车',1.89,2.078,.019,color)
 }
 
-function bus(add,color){
+function bus(add,color,coach){
   // 求是号的深蓝圆顶、红车身、金窗框和蓝窗帘。
   add(0,.37,0,1.96,.302,6.63,ink)
-  add(0,1.516,0,2.064,2.245,6.555,red)
-  add(0,1.568,0,1.903,2.128,6.688,red)
+  add(0,1.516,0,2.064,2.245,6.555,coach?white:red)
+  add(0,1.568,0,1.903,2.128,6.688,coach?white:red)
   add(0,.429,0,2.096,.29,6.673,blue)
   add(0,2.654,0,2.13,.188,6.648,navy)
   add(0,2.768,0,2.026,.137,6.485,blue)
@@ -208,14 +208,14 @@ function bus(add,color){
     add(s*.864,2.479,3.36,.072,.076,.047,'#fff5b4')
   }
   for(let j=0;j<4;j++)add(0,.807+j*.071,-3.394,.982,.042,.036,navy)
-  display(add,'求是号',2.457,3.354,.027,gold)
+  if(!coach)display(add,'求是号',2.457,3.354,.027,gold)
 }
 
-export function vehicle(big,color){
+export function vehicle(big,color,coach=false){
   const group=new T.Group(),parts=[]
-  group.name=big?'求是号':'小白车'
+  group.name=coach?'校际班车':big?'求是号':'小白车'
   const add=(...args)=>parts.push(args)
-  if(big)bus(add,color)
+  if(big)bus(add,color,coach)
   else shuttle(add,color)
   const body=new T.InstancedMesh(cube,paint,parts.length)
   const transform=new T.Object3D(),tone=new T.Color()

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {places} from './world.js'
+import {build} from './world.js'
 import {avatar} from './avatar.js'
 import {activity} from './life.js'
 import {HUD,$} from './ui.js'
@@ -12,14 +12,48 @@ import {transit} from './transit.js'
 import {rush} from './race.js'
 import {steering} from './steering.js'
 import {planner} from './navigation.js'
-import data from './map.json'
+import routes from './routes.json'
+import {crossing,dorm} from './intercampus.js'
 
 // 地面两轴等长，直立边与两条地面轴在画面中的夹角均为 120°。
 const quarter=Math.PI/2,isoTilt=Math.atan(1/Math.SQRT2)
 const diagonal=a=>(Math.floor(a/quarter)+.5)*quarter
 
-export function play({scene,cam,renderer,world,lights,el}){
-  const protect=sightline(scene)
+export function play({scene,cam,renderer,lights,el}){
+  // 两校区各自保留场景和寻路索引，只挂载正在漫游的一个。角色、联机和输入始终共用。
+  const campuses=new Map()
+  let world,protect,life,stroll,buses,roads,places,changing=false
+  function load(yq){
+    if(!campuses.has(yq)){
+      const group=new T.Group()
+      const next=build(group,yq)
+      next.group=group
+      next.protect=sightline(group)
+      next.life=activity(group,next)
+      next.stroll=adventure(group,next)
+      next.buses=transit(group,next)
+      next.roads=steering(next.data.roads)
+      next.stamps=new Set()
+      if(yq){
+        next.findPath=planner(next.data.roads,next)
+        next.routes=[[0,1],[1,2],[dorm,5],[3,4]].map(([a,b])=>{
+          const start=a===dorm?dorm:next.places[a],end=next.places[b]
+          const route=next.findPath(start,end)
+          if(route.error)throw new Error(start.name+' → '+end.name+' '+route.error)
+          route.name=start.name+' → '+end.name
+          return route
+        })
+      }else next.routes=routes
+      campuses.set(yq,next)
+    }
+    if(world)scene.remove(world.group)
+    world=campuses.get(yq)
+    ;({protect,life,stroll,buses,roads,places}=world)
+    scene.add(world.group)
+    document.body.dataset.campus=yq?'yuquan':'zijingang'
+    el.setAttribute('aria-label','像素浙大，'+world.name+'校园漫游')
+  }
+  load(new URLSearchParams(location.search).get('campus')==='yuquan')
   const model=new T.Group()
   function dress(look){
     for(const child of model.children)child.traverse(obj=>obj.geometry?.dispose())
@@ -30,13 +64,11 @@ export function play({scene,cam,renderer,world,lights,el}){
   }
   dress(0)
   model.scale.multiplyScalar(1.12);scene.add(model)
-  const pos=model.position,life=activity(scene,world)
-  const stroll=adventure(scene,world),buses=transit(scene,world)
-  const race=rush(scene,model,stroll,restoreView)
+  const pos=model.position
+  const race=rush(scene,model,()=>stroll.rainbow,restoreView)
   $('#raceExit').onclick=()=>{race.stop();clear();render(0)}
   const keys=new Set(),fingers=new Map(),joy=$('#joy'),knob=joy.firstElementChild
-  const roads=steering(data.roads)
-  let travel=null,findPath
+  let travel=null
   let assist=true,following=false,arrived=false
   function release(){
     roads.reset();following=false;arrived=false
@@ -50,15 +82,15 @@ export function play({scene,cam,renderer,world,lights,el}){
   let yaw=quarter/2,goal=yaw,home=yaw,heading=0,originX=0,originZ=0
   let zoom=1,startZoom=1,ride=false,overhead=false,vy=0,alt=0,jx=0,jy=0
   const cap=T.MathUtils.clamp
-  const floor=(x,z)=>Math.abs(x-1334.85)<9.75&&z>=1219.6&&z<1223.8?Math.min(2.29,.057+(1223.8-z)*.56):libraryFloor(x,z)
-  const {can}=world
+  const floor=(x,z)=>world.yq?.057:Math.abs(x-1334.85)<9.75&&z>=1219.6&&z<1223.8?Math.min(2.29,.057+(1223.8-z)*.56):libraryFloor(x,z)
+  const can=(x,z)=>world.can(x,z)
   const skycam=new T.OrthographicCamera(-1,1,1,-1,1,5900)
   let flight=null
   const tilt=isoTilt,bearing=-quarter/2,co=Math.cos(bearing),sn=Math.sin(bearing)
   function shift(u,v){const f=v/Math.sin(tilt);return [u*co+f*sn,-u*sn+f*co]}
   function fly(active){
     if(active&&buses.active)alight()
-    flight=active?{x:1556.625,z:1236.375,width:Math.max(2600,1550*cam.aspect),dirty:true}:null
+    flight=!active?null:world.yq?{x:1320,z:1120,width:Math.max(1740,1070*cam.aspect),dirty:true}:{x:1556.625,z:1236.375,width:Math.max(2600,1550*cam.aspect),dirty:true}
     document.body.classList.toggle('flying',active)
     $('#fly span').textContent=active?'返回漫游':'全校鸟瞰'
     clear()
@@ -143,20 +175,21 @@ export function play({scene,cam,renderer,world,lights,el}){
     render(0)
   }
   $('#alight').onclick=alight
+  $('#skipStop').onclick=()=>buses.skipStop()
   function clear(){
     release()
     keys.clear();fingers.clear();goal=diagonal(goal);jx=0;jy=0;knob.style.transform=''
   }
   function picture(){return {shot:el,group:render(0,true)}}
   function plan(target){
-    findPath??=planner(data.roads,world)
+    world.findPath??=planner(world.data.roads,world)
     let from=pos
     if(buses.active){
       const point=buses.dropPoint()
       const [x,z]=world.land(point.x,point.z)
       from={x,z}
     }
-    return findPath(from,typeof target==='number'?places[target]:target)
+    return world.findPath(from,typeof target==='number'?places[target]:target)
   }
   function navigate(path){
     if(buses.active)alight()
@@ -196,27 +229,58 @@ export function play({scene,cam,renderer,world,lights,el}){
     lights.setHour(i);life.lamps.visible=i===2;world.hour(i)
     render(0)
   }
-  const hud=HUD(world,pos,{
+  async function transfer(trip,mate){
+    if(changing)return
+    changing=true
+    clear()
+    if(buses.active)alight()
+    if(flight)fly(false)
+    if(gallery.open)gallery.close()
+    hud.cancelRoute()
+    stroll.celebrate(null)
+    if(trip){
+      saveView()
+      to(trip.from)
+      render(0)
+    }
+    try{
+      await crossing(world,trip)
+      load(!world.yq)
+      hud.enter()
+      const target=mate||trip?.to||0
+      if(!to(target))throw new Error('目标校区没有可用落点')
+      if(trip)restoreView()
+      hour(hud.hour)
+      $('#journey').hidden=true
+      hud.notify(mate?'已前往'+world.name+' · '+mate.name+'附近':trip?'到站 · '+world.name+' '+trip.to.name:'欢迎来到'+world.name+'校区',2300)
+    }catch(error){
+      $('#journey').textContent='校区加载失败，请刷新页面重试。'
+      throw error
+    }
+    changing=false
+  }
+  const hud=HUD(pos,{
+    get world(){return world},transfer,
     // 模型默认朝 +Z（南），地图箭尖默认朝北，画布的正角度为顺时针。
     get mapAngle(){return Math.PI-(buses.active?buses.active.model:model).rotation.y},
     scene,dress,
     pose(){
       const idle=hud.paused()||flight||gallery.open||document.hidden
-      return {x:pos.x,y:pos.y,z:pos.z,yaw:model.rotation.y,
+      return {x:pos.x,y:pos.y,z:pos.z,yaw:model.rotation.y,yq:world.yq,
         moving:!idle&&(!!travel||race.active||!!buses.active||!!(jx||jy||down('KeyW','ArrowUp')||down('KeyA','ArrowLeft')||down('KeyS','ArrowDown')||down('KeyD','ArrowRight'))),
         sprint:!!down('ShiftLeft','ShiftRight'),air:alt>0,ride:ride||race.active,bus:!!buses.active}
     },
     plan,navigate,get travel(){return travel},
     route,get assist(){return assist},get guided(){return roads.gold},toggleAssist(){assist=!assist;release()},
-    stroll,buses,startRace,alight,board(line,i){clear();saveView();to(buses.depart(line,i),true);render(0)},
+    get stroll(){return stroll},get buses(){return buses},startRace,alight,board(line,i){clear();saveView();to(buses.depart(line,i),true);render(0)},
     jump,clear,bike:on=>{ride=on;render(0)},view:()=>{view();render(0)},
     hour,to:i=>{const ok=to(i);if(ok)render(0);return ok},yaw:()=>yaw,picture
   })
-  const gallery=makeGallery({scene,renderer,world,lights,clear,onVisit:p=>{hud.cancelRoute(p);to(p);render(0)}})
+  const gallery=makeGallery({scene,renderer,current:()=>world,lights,clear,onVisit:p=>{hud.cancelRoute(p);to(p);render(0)}})
   to(0)
-  const cmds={KeyU:'team',KeyX:'assist',KeyB:'bike',KeyM:'map',KeyP:'photo',KeyJ:'book',KeyC:'journal',KeyL:'race',KeyF:'interact',KeyN:'music',KeyT:'hour',KeyH:'help',KeyV:'view',Space:'jump'}
+  const cmds={KeyY:'transfer',KeyU:'team',KeyX:'assist',KeyB:'bike',KeyM:'map',KeyP:'photo',KeyJ:'book',KeyC:'journal',KeyL:'race',KeyF:'interact',KeyN:'music',KeyT:'hour',KeyH:'help',KeyV:'view',Space:'jump'}
   window.addEventListener('keydown',e=>{
-    if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.matches('input,select,textarea'))return
+    if(changing||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.matches('input,select,textarea'))return
     const k=e.code
     if(race.active){
       e.preventDefault()
@@ -391,7 +455,8 @@ export function play({scene,cam,renderer,world,lights,el}){
     const event=stroll.tick(t,dt,pos,yaw,buses.active||race.active,photo)
     camera()
     const group=hud.team.update(t,dt,cam,pos,photo&&!buses.active?yaw:undefined)
-    hud.update(event||nearby||station,following?(roads.gold?'循迹中':'沿路中'):null)
+    const coach=world.stops.find(s=>Math.hypot(pos.x-s.x,pos.z-s.z)<9)
+    hud.update(coach||event||nearby||station,following?(roads.gold?'循迹中':'沿路中'):null)
     // 只在明信片这一帧面向镜头，不能把拍照姿势同步回房间。
     const facing=model.rotation.y
     if(group?.length&&!ride)model.rotation.y=yaw
@@ -404,7 +469,7 @@ export function play({scene,cam,renderer,world,lights,el}){
     requestAnimationFrame(frame)
     const dt=cap((now-last)/1000,0,.09)
     last=now
-    if(hud.paused())return
+    if(changing||hud.paused())return
     render(dt)
   }
   frame(last)

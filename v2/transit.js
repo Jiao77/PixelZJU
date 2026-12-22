@@ -41,7 +41,7 @@ function sign(scene,s,line){
 }
 export function transit(scene,world){
   const stations=new Map()
-  const fleet=lines.map(line=>{
+  const fleet=(world.yq?[]:lines).map(line=>{
     for(const stop of line.stops){
       if(stations.has(stop.name))continue
       const {name,x,z,angle}=stop
@@ -78,7 +78,7 @@ export function transit(scene,world){
     bus.next=bus.next%bus.line.stops.length+1
     bus.dwell=bus===active?5:2.8
   }
-  skip.onclick=()=>{if(active&&active.next<=(active.line.loop?active.line.stops.length:active.line.stops.length-1))arrive(active)}
+  function skipStop(){if(active&&active.next<=(active.line.loop?active.line.stops.length:active.line.stops.length-1))arrive(active)}
   function tick(dt,pos){
     for(const bus of fleet){
       const {line,model}=bus,here=active===bus
@@ -113,5 +113,5 @@ export function transit(scene,world){
     }
     return closest
   }
-  return {depart,leave,dropPoint,tick,stations,get active(){return active}}
+  return {depart,leave,dropPoint,tick,stations,skipStop,get active(){return active}}
 }

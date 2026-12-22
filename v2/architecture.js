@@ -1,5 +1,5 @@
 import * as T from 'three'
-import data from './map.json'
+import {customYuquan} from './yuquanArt.js'
 import {rooftop} from './roofs.js'
 import {masonry} from './masonry.js'
 import {teaching,passage} from './teaching.js'
@@ -129,13 +129,13 @@ function label(scene,b,f,box){
   local(0,4.1,1.01,w+1,.39,2.48,'#614d47');local(0,4.34,1.03,w+1.2,.16,2.55,'#f8d698')
   return m
 }
-export function structures(scene,batch,physical){
+export function structures(scene,batch,physical,data,yq){
   const craft=masonry()
   const unique=new Map([['月牙楼',crescent],['基础图书馆',libraries],['图书信息C楼',libraries],['主图书馆',libraries],['临水报告厅',shores],['小剧场A座',shores],['小剧场B座',shores]])
   const facades=palette.map((_,i)=>facade(i)),roofs=palette.map((_,i)=>roof(i))
   const list=[],box=batch.box,geo=canvas(2,2)
   for(const b of data.buildings){
-    if(b.id==='w519369434'||b.id==='w529029530')continue
+    if(yq?customYuquan(b):b.id==='w519369434'||b.id==='w529029530')continue
     const builder=passage(b)||/^([东西]\d.*教学楼|西1辅楼)$/.test(b.n)?teaching:unique.get(b.n)
     if(builder){
       const mesh=craft.make(b,builder)
@@ -153,7 +153,7 @@ export function structures(scene,batch,physical){
       continue
     }
     const bottom=b.gate?b.gate.height+.18:0
-    const kind=style(b),{g,front}=shell(b,kind,bottom),mesh=new T.Mesh(g,[facades[kind],roofs[kind]])
+    const kind=yq&&/教学大楼|教学楼/.test(b.n)?1:style(b),{g,front}=shell(b,kind,bottom),mesh=new T.Mesh(g,[facades[kind],roofs[kind]])
     mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
     const [x,z]=b.c
     // 普通楼的门、屋檐和设备跟随各自的楼体切换，避免让遮挡人物的屋顶悬在半空。
@@ -188,7 +188,7 @@ export function structures(scene,batch,physical){
         box((x0+x1)/2,b.h+.16+j*.32,(z0+z1)/2,w+.42,.29,1.35-j*.3,j===0?'#773c2c':'#455967',a)
       }
     }
-    if(rooftop(b,box))return
+    if(!yq&&rooftop(b,box))return
     if(/体育馆/.test(b.n)){
       const rx=Math.max(...p.filter((_,i)=>i%2===0))-x,rz=Math.max(...p.filter((_,i)=>i%2===1))-z
       for(let i=0;i<9;i++){
@@ -216,7 +216,7 @@ export function structures(scene,batch,physical){
         }
       }
     }
-    if(kind!==2||bridge)continue
+    if((kind!==2&&!(yq&&kind===1&&width>=5))||bridge)continue
     let step=14
     for(let i=2;i<p.length;i+=2){
       const dx=p[i]-p[i-2],dz=p[i+1]-p[i-1],len=Math.hypot(dx,dz)
@@ -245,7 +245,7 @@ export function structures(scene,batch,physical){
   }
 }
 
-export function voxels(scene){
+export function voxels(scene,yq){
   const cells=new Map(),objects=[],lamps=[]
   const trunk=['#7c543b','#855e3c','#89593f','#775541']
   const leaves=[['#338955','#5fa93d','#81c64a','#abdd64'],['#267364','#3e9251','#60af49','#8cc64f'],['#c77279','#ee939d','#ffafbc','#ffdcce'],['#53762e','#7da238','#a7be3f','#dcce56']]
@@ -276,7 +276,7 @@ export function voxels(scene){
     bucket=3;box(x,5.11,z,.46,.62,.46,'#fff1ae');bucket=0
     if(lamps.length<24&&placesOfLight(x,z))lamps.push([x,5.11,z])
   }
-  const placesOfLight=(x,z)=>Math.hypot(x-2030,z-890)<215||Math.hypot(x-1700,z-640)<120
+  const placesOfLight=(x,z)=>yq?Math.abs(z-1278-(x-1353)*.37)<19:Math.hypot(x-2030,z-890)<215||Math.hypot(x-1700,z-640)<120
   const mat=new T.MeshLambertMaterial(),lampMat=new T.MeshLambertMaterial({emissive:'#ffc251',emissiveIntensity:0})
   function finish(){
     const cube=new T.BoxGeometry(),t=new T.Object3D(),col=new T.Color()

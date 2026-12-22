@@ -20,7 +20,7 @@ export const flowers=[
 ]
 
 // 花境中心在赏花落点前方，统一在局部坐标里种植，留出身前的停留空间。
-export function gardens(scene,world){
+export function gardens(scene,world,plants=flowers){
   const cube=new T.BoxGeometry()
   const body=new T.MeshLambertMaterial()
   const bloom=new T.MeshLambertMaterial({emissive:0xffbdab,emissiveIntensity:0})
@@ -67,7 +67,8 @@ export function gardens(scene,world){
     group.add(mesh)
     return mesh
   }
-  for(const [index,f] of flowers.entries()){
+  for(const f of plants){
+    const index=flowers.findIndex(v=>v.id===f.id)
     let seed=7268+index*997
     const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
     const pick=xs=>xs[Math.floor(rand()*xs.length)]
