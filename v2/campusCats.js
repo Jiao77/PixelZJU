@@ -1,0 +1,39 @@
+// 取材自浙大动保协会 2014 年的历史记录。坐标是游戏散步路线，故事为虚构。
+export const campusCats=[
+  {
+    id:'cat-asan',name:'紫云阿三',place:'紫云学园西侧',
+    hint:'沿紫云西边的小路向南，找穿黑礼服的那位。',
+    story:'紫云阿三把白爪子往胸前一收。你整了整书包带，郑重地向这位小绅士点了点头。',
+    x:1591,z:571,coat:'tuxedo',color:'#475361',source:'http://data.zjuapa.com/animal.php?id=16'
+  },
+  {
+    id:'cat-ceo',name:'霸道总裁',place:'紫云学园东侧',
+    hint:'往大食堂方向走，紫云东侧有一抹橘色。',
+    story:'你递上一份午睡申请。霸道总裁眯起眼睛，在纸上落了一枚橘色的像素爪印。准了！',
+    x:1664,z:550,coat:'gingerwhite',color:'#ee9d50',source:'http://data.zjuapa.com/animal.php?id=39'
+  },
+  {
+    id:'cat-sugar',name:'白砂糖',place:'蓝田学园北侧',
+    hint:'蓝田北边的路旁，有一蓝一黄两颗小星星。',
+    story:'你蹲下去，刚好看见白砂糖眨眼。左眼里是蓝田的晴空，右眼里是快落山的太阳。',
+    x:1537,z:358,coat:'white',color:'#fff4de',source:'http://data.zjuapa.com/animal.php?id=18'
+  },
+  {
+    id:'cat-sanhua',name:'三花',place:'蓝田学园东南角',
+    hint:'从蓝田往紫云走，看看拐弯处的树影。',
+    story:'风把树影吹碎了，地上洒满黑白色的小方块。三花一走过，画里就多了几格橘子色。',
+    x:1588,z:428,coat:'calico',color:'#e7a567',source:'http://data.zjuapa.com/animal.php?id=55'
+  },
+  {
+    id:'cat-yexing',name:'夜星',place:'丹青学园',
+    hint:'在丹阳和青溪之间，留意一双白手套。',
+    story:'夜星轻轻一抬爪，你也举起了手。隔着一小段路，你们完成了一次悄无声息的击掌。',
+    x:1811,z:387,coat:'black',color:'#344056',source:'http://data.zjuapa.com/animal.php?id=44'
+  },
+  {
+    id:'cat-erlang',name:'二郎喵',place:'白沙学园北侧',
+    hint:'往白沙北边绕一圈，找一小团白云。',
+    story:'你在白沙抬头数云，数到一半，脚边传来一声喵。原来还漏了一朵。',
+    x:2031,z:422,coat:'white',color:'#f8efe1',source:'http://data.zjuapa.com/animal.php?id=41'
+  }
+]

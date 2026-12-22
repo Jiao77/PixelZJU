@@ -1,0 +1,14 @@
+node_modules/
+public/
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+/geo/districts.geojson
+/smoke.png
+/five-hundred.png
+/review/

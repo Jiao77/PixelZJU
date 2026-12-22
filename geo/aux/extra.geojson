@@ -1,0 +1,98 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              120.0735739,
+              30.3080316
+            ],
+            [
+              120.073646,
+              30.307801
+            ],
+            [
+              120.0739364,
+              30.3078706
+            ],
+            [
+              120.0739632,
+              30.3081386
+            ],
+            [
+              120.0738399,
+              30.3081413
+            ],
+            [
+              120.0735739,
+              30.3080316
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "观通楼南侧附楼（北）",
+        "name_source": "descriptive",
+        "source": "CMAB",
+        "cmab_id": 21117,
+        "site_fid": 70000082,
+        "building": "university",
+        "floors": 3,
+        "floor_source": "estimated",
+        "confidence": "medium",
+        "status": "built"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              120.0736728,
+              30.3076964
+            ],
+            [
+              120.0736487,
+              30.3075276
+            ],
+            [
+              120.0737823,
+              30.3074713
+            ],
+            [
+              120.073931,
+              30.3075356
+            ],
+            [
+              120.073931,
+              30.3077607
+            ],
+            [
+              120.0736728,
+              30.3076964
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "观通楼南侧附楼（南）",
+        "name_source": "descriptive",
+        "source": "CMAB",
+        "cmab_id": 21113,
+        "site_fid": 70000082,
+        "building": "university",
+        "floors": 3,
+        "floor_source": "estimated",
+        "confidence": "medium",
+        "status": "built"
+      }
+    }
+  ],
+  "attribution": "Zhang, Yecheng, Zhao, Huimin & Long, Ying (2025). CMAB. https://doi.org/10.6084/m9.figshare.27992417.v2. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Simplified and aligned locally. Names and floors estimated for the game."
+}

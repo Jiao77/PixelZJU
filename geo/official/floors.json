@@ -1,0 +1,1043 @@
+{
+ "w305829554": {
+  "name": "蓝田三幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 787,
+  "osm_name": "蓝田3舍",
+  "iou": 0.489,
+  "distance_m": 12.8
+ },
+ "w161322492": {
+  "name": "紫金港食堂（东区）",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 789,
+  "osm_name": "食堂",
+  "iou": 0.775,
+  "distance_m": 6.0
+ },
+ "w161393434": {
+  "name": "紫云四幢",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 792,
+  "osm_name": "紫云4舍",
+  "iou": 0.36,
+  "distance_m": 10.9
+ },
+ "w288874064": {
+  "name": "碧峰四幢",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 793,
+  "osm_name": "碧峰4舍",
+  "iou": 0.255,
+  "distance_m": 16.3
+ },
+ "w408887340": {
+  "name": "翠柏一幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 797,
+  "osm_name": "翠柏1舍",
+  "iou": 0.428,
+  "distance_m": 13.2
+ },
+ "w306105480": {
+  "name": "丹阳3,4舍",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 798,
+  "osm_name": "丹阳3,4舍",
+  "iou": 0.239,
+  "distance_m": 28.9,
+  "also_fid": [
+   998
+  ]
+ },
+ "w306105478": {
+  "name": "留学生公寓A楼",
+  "floors": 12,
+  "confidence": "high",
+  "fid": 799,
+  "osm_name": "留学生宿舍",
+  "iou": 0.435,
+  "distance_m": 19.3
+ },
+ "w237812468": {
+  "name": "紫金港校医院",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 807,
+  "osm_name": "紫金港校医院",
+  "iou": 0.52,
+  "distance_m": 13.7,
+  "also_fid": [
+   993
+  ]
+ },
+ "w306105489": {
+  "name": "青溪1,2舍",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 809,
+  "osm_name": "青溪1,2舍",
+  "iou": 0.41,
+  "distance_m": 12.5,
+  "also_fid": [
+   824
+  ]
+ },
+ "w408887316": {
+  "name": "翠柏四幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 813,
+  "osm_name": "翠柏4舍",
+  "iou": 0.409,
+  "distance_m": 13.1
+ },
+ "w306105490": {
+  "name": "青溪3,4舍",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 814,
+  "osm_name": "青溪3,4舍",
+  "iou": 0.325,
+  "distance_m": 29.4,
+  "also_fid": [
+   827
+  ]
+ },
+ "w306105479": {
+  "name": "留学生公寓B楼",
+  "floors": 11,
+  "confidence": "high",
+  "fid": 819,
+  "osm_name": "留学生宿舍",
+  "iou": 0.242,
+  "distance_m": 22.6
+ },
+ "w408887347": {
+  "name": "翠柏三幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 828,
+  "osm_name": "翠柏3舍",
+  "iou": 0.421,
+  "distance_m": 12.4
+ },
+ "w305829558": {
+  "name": "丹阳二幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 839,
+  "osm_name": "丹阳2舍",
+  "iou": 0.398,
+  "distance_m": 10.2
+ },
+ "w306105482": {
+  "name": "丹阳六幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 840,
+  "osm_name": "丹阳6舍",
+  "iou": 0.285,
+  "distance_m": 11.9
+ },
+ "w305829557": {
+  "name": "丹阳一幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 842,
+  "osm_name": "丹阳1舍",
+  "iou": 0.36,
+  "distance_m": 11.9
+ },
+ "w306105481": {
+  "name": "丹阳五幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 843,
+  "osm_name": "丹阳5舍",
+  "iou": 0.332,
+  "distance_m": 11.7
+ },
+ "w252581201": {
+  "name": "南华园",
+  "floors": 2,
+  "confidence": "high",
+  "fid": 949,
+  "osm_name": "南华园",
+  "iou": 0.182,
+  "distance_m": 13.7
+ },
+ "w161416716": {
+  "name": "西一教学楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 901,
+  "osm_name": "西1教学楼",
+  "iou": 0.631,
+  "distance_m": 9.2
+ },
+ "w255623995": {
+  "name": "蒙民伟楼",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 902,
+  "osm_name": "蒙民伟楼 / 图书信息C楼",
+  "iou": 0.766,
+  "distance_m": 5.8,
+  "osm_height": "20"
+ },
+ "w411343681": {
+  "name": "安中大楼",
+  "floors": 8,
+  "confidence": "high",
+  "fid": 903,
+  "osm_name": "安中大楼B座",
+  "iou": 0.159,
+  "distance_m": 30.7
+ },
+ "w411343679": {
+  "name": "安中大楼",
+  "floors": 8,
+  "confidence": "high",
+  "fid": 903,
+  "osm_name": "安中大楼A座",
+  "iou": 0.158,
+  "distance_m": 49.6
+ },
+ "w411343684": {
+  "name": "建工试验厅",
+  "floors": 2,
+  "confidence": "high",
+  "fid": 904,
+  "osm_name": "建工试验大厅",
+  "iou": 0.625,
+  "distance_m": 11.1
+ },
+ "w504974784": {
+  "name": "生科楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 905,
+  "osm_name": "生命科学学院",
+  "iou": 0.591,
+  "distance_m": 5.1
+ },
+ "w411343688": {
+  "name": "纳米楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 906,
+  "osm_name": "浙江加州国际纳米技术研究所",
+  "iou": 0.402,
+  "distance_m": 22.5
+ },
+ "w448480118": {
+  "name": "医学专业图书馆",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 907,
+  "osm_name": "浙江大学紫金港校区农医图书馆",
+  "iou": 0.549,
+  "distance_m": 8.7
+ },
+ "w255623986": {
+  "name": "药学楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 909,
+  "osm_name": "浙江大学药学院",
+  "iou": 0.486,
+  "distance_m": 11.1
+ },
+ "w408887342": {
+  "name": "白沙四幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 910,
+  "osm_name": "白沙4舍",
+  "iou": 0.444,
+  "distance_m": 10.9
+ },
+ "w408887333": {
+  "name": "白沙二幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 911,
+  "osm_name": "白沙2舍",
+  "iou": 0.364,
+  "distance_m": 8.8
+ },
+ "w1073555298": {
+  "name": "海洋与计算中心楼",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 912,
+  "osm_name": "海洋大楼",
+  "iou": 0.497,
+  "distance_m": 3.1
+ },
+ "w411343685": {
+  "name": "海洋试验厅",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 913,
+  "osm_name": "海洋试验大厅",
+  "iou": 0.577,
+  "distance_m": 12.9
+ },
+ "w161325385": {
+  "name": "东二教学楼",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 914,
+  "osm_name": "东2教学楼",
+  "iou": 0.666,
+  "distance_m": 1.6
+ },
+ "w411343689": {
+  "name": "校友楼",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 915,
+  "osm_name": "浙江大学校友活动中心",
+  "iou": 0.482,
+  "distance_m": 8.0
+ },
+ "w161393066": {
+  "name": "东四教学楼",
+  "floors": 7,
+  "confidence": "high",
+  "fid": 966,
+  "osm_name": "东4教学楼",
+  "iou": 0.472,
+  "distance_m": 6.9
+ },
+ "w232500019": {
+  "name": "东五教学楼",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 967,
+  "osm_name": "东5教学楼",
+  "iou": 0.529,
+  "distance_m": 4.6,
+  "osm_height": "19"
+ },
+ "w237810387": {
+  "name": "西三教学楼",
+  "floors": 2,
+  "confidence": "high",
+  "fid": 916,
+  "osm_name": "西3教学楼",
+  "iou": 0.236,
+  "distance_m": 45.2
+ },
+ "w237810386": {
+  "name": "西三教学楼",
+  "floors": 2,
+  "confidence": "high",
+  "fid": 916,
+  "osm_name": "西3教学楼",
+  "iou": 0.231,
+  "distance_m": 4.4
+ },
+ "w161324040": {
+  "name": "图书信息C楼",
+  "floors": 18,
+  "confidence": "high",
+  "fid": 917,
+  "osm_name": "管理学院/行政楼",
+  "iou": 0.154,
+  "distance_m": 41.0,
+  "osm_height": "56"
+ },
+ "w255623987": {
+  "name": "动物中心楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 918,
+  "osm_name": "浙江大学实验动物中心",
+  "iou": 0.483,
+  "distance_m": 13.9
+ },
+ "w408887361": {
+  "name": "学生综合楼",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 919,
+  "osm_name": "白沙综合楼",
+  "iou": 0.603,
+  "distance_m": 2.2
+ },
+ "w415697412": {
+  "name": "动力中心",
+  "floors": 2,
+  "confidence": "high",
+  "fid": 920,
+  "osm_name": "水电中心",
+  "iou": 0.734,
+  "distance_m": 4.6
+ },
+ "w408887320": {
+  "name": "白沙三幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 994,
+  "osm_name": "白沙3舍",
+  "iou": 0.411,
+  "distance_m": 13.6
+ },
+ "w306105473": {
+  "name": "白沙一幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 996,
+  "osm_name": "白沙1舍",
+  "iou": 0.364,
+  "distance_m": 11.8
+ },
+ "w408887350": {
+  "name": "翠柏二幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 997,
+  "osm_name": "翠柏2舍",
+  "iou": 0.386,
+  "distance_m": 14.7
+ },
+ "w161393402": {
+  "name": "紫云二幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 999,
+  "osm_name": "紫云2舍",
+  "iou": 0.379,
+  "distance_m": 11.7
+ },
+ "w161393431": {
+  "name": "紫云三幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1000,
+  "osm_name": "紫云3舍",
+  "iou": 0.291,
+  "distance_m": 12.7
+ },
+ "w161393432": {
+  "name": "紫云五幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1001,
+  "osm_name": "紫云5舍",
+  "iou": 0.429,
+  "distance_m": 9.3
+ },
+ "w161393397": {
+  "name": "紫云一幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1002,
+  "osm_name": "紫云1舍",
+  "iou": 0.344,
+  "distance_m": 15.5
+ },
+ "w288874062": {
+  "name": "碧峰一幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1003,
+  "osm_name": "碧峰1舍",
+  "iou": 0.327,
+  "distance_m": 14.1
+ },
+ "w288874061": {
+  "name": "碧峰二幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1004,
+  "osm_name": "碧峰2舍",
+  "iou": 0.372,
+  "distance_m": 13.1
+ },
+ "w288874065": {
+  "name": "碧峰三幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1005,
+  "osm_name": "碧峰3舍",
+  "iou": 0.249,
+  "distance_m": 16.2
+ },
+ "w288874063": {
+  "name": "碧峰五幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1006,
+  "osm_name": "碧峰5舍",
+  "iou": 0.361,
+  "distance_m": 13.8
+ },
+ "w305829555": {
+  "name": "蓝田五幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1007,
+  "osm_name": "蓝田5舍",
+  "iou": 0.527,
+  "distance_m": 11.9
+ },
+ "w305829556": {
+  "name": "蓝田六幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1008,
+  "osm_name": "蓝田6舍",
+  "iou": 0.438,
+  "distance_m": 10.0
+ },
+ "w237808342": {
+  "name": "蓝田一幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1009,
+  "osm_name": "蓝田1舍",
+  "iou": 0.385,
+  "distance_m": 11.9
+ },
+ "w543883197": {
+  "name": "蓝田二幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1010,
+  "osm_name": "蓝田2舍",
+  "iou": 0.325,
+  "distance_m": 17.2
+ },
+ "w302556946": {
+  "name": "蓝田四幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1011,
+  "osm_name": "蓝田4舍",
+  "iou": 0.507,
+  "distance_m": 9.6
+ },
+ "w161393058": {
+  "name": "东三教学楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 1016,
+  "osm_name": "东3教学楼",
+  "iou": 0.46,
+  "distance_m": 8.4
+ },
+ "w232499590": {
+  "name": "西二教学楼",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 1019,
+  "osm_name": "西2教学楼",
+  "iou": 0.552,
+  "distance_m": 10.9
+ },
+ "w237810388": {
+  "name": "西四教学楼",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1022,
+  "osm_name": "西4教学楼",
+  "iou": 0.543,
+  "distance_m": 12.2
+ },
+ "w255623998": {
+  "name": "化学实验中心（周厚复楼）",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1026,
+  "osm_name": "周厚复楼（化学实验中心）",
+  "iou": 0.785,
+  "distance_m": 5.4
+ },
+ "w255623997": {
+  "name": "生物实验中心",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 1027,
+  "osm_name": "生物实验中心",
+  "iou": 0.571,
+  "distance_m": 12.4
+ },
+ "w252581090": {
+  "name": "工程训练（金工）中心",
+  "floors": 2,
+  "confidence": "high",
+  "fid": 1028,
+  "osm_name": "金工实习中心",
+  "iou": 0.8,
+  "distance_m": 1.7
+ },
+ "w703248089": {
+  "name": "研究生教育综合楼",
+  "floors": 11,
+  "confidence": "high",
+  "fid": 100862,
+  "osm_name": "研究生教育综合楼",
+  "iou": 0.369,
+  "distance_m": 17.2
+ },
+ "w703251437": {
+  "name": "成均苑4幢（人文大楼）",
+  "floors": 14,
+  "confidence": "high",
+  "fid": 1008612,
+  "osm_name": "人文学院",
+  "iou": 0.22,
+  "distance_m": 33.9
+ },
+ "w703251442": {
+  "name": "成均苑7幢（经济大楼）",
+  "floors": 10,
+  "confidence": "high",
+  "fid": 1007915,
+  "osm_name": "经济学院",
+  "iou": 0.328,
+  "distance_m": 19.8
+ },
+ "w703251460": {
+  "name": "海纳苑1幢（地科大楼）",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1008628,
+  "osm_name": "海纳苑1幢（地球科学学院）",
+  "iou": 0.414,
+  "distance_m": 15.4
+ },
+ "w703251461": {
+  "name": "海纳苑8幢（物理大楼）",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1008627,
+  "osm_name": "海纳苑8幢（物理学院）",
+  "iou": 0.503,
+  "distance_m": 16.3
+ },
+ "w322644189": {
+  "name": "艺术与考古博物馆",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 1008632,
+  "osm_name": "浙江大学艺术与考古博物馆",
+  "iou": 0.669,
+  "distance_m": 14.1
+ },
+ "w1112645053": {
+  "name": "段永平教学楼（北教）",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1008648,
+  "osm_name": "北4教学楼",
+  "iou": 0.389,
+  "distance_m": 18.7
+ },
+ "w1462301204": {
+  "name": "银泉1幢",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1008661,
+  "osm_name": "银泉学园1幢",
+  "iou": 0.397,
+  "distance_m": 29.6
+ },
+ "r20577586": {
+  "name": "银泉学生服务中心",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 1008645,
+  "osm_name": "银泉学生服务中心",
+  "iou": 0.157,
+  "distance_m": 28.9,
+  "outer_ways": [
+   "w1502850908",
+   "w1502850909"
+  ]
+ },
+ "w703248094": {
+  "name": "澄月9幢(国教院）",
+  "floors": 11,
+  "confidence": "high",
+  "fid": 100866,
+  "osm_name": "浙江大学国际教育学院",
+  "iou": 0.318,
+  "distance_m": 16.5
+ },
+ "w703251440": {
+  "name": "成均苑1幢（传媒大楼）",
+  "floors": 7,
+  "confidence": "high",
+  "fid": 1008611,
+  "osm_name": "传媒与国际文化学院",
+  "iou": 0.115,
+  "distance_m": 30.1
+ },
+ "w703251441": {
+  "name": "文科组团古籍图书馆",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 1008613,
+  "osm_name": "古籍图书馆",
+  "iou": 0.478,
+  "distance_m": 15.1
+ },
+ "w703251444": {
+  "name": "成均苑10幢（教育大楼）",
+  "floors": 7,
+  "confidence": "high",
+  "fid": 1008614,
+  "osm_name": "教育学院",
+  "iou": 0.306,
+  "distance_m": 19.7
+ },
+ "w703251458": {
+  "name": "海纳苑2幢（数学大楼）",
+  "floors": 13,
+  "confidence": "high",
+  "fid": 1008621,
+  "osm_name": "海纳苑2幢（数学科学学院）",
+  "iou": 0.231,
+  "distance_m": 26.8
+ },
+ "w703251462": {
+  "name": "海纳苑4幢（理学部大楼）",
+  "floors": 3,
+  "confidence": "high",
+  "fid": 1008623,
+  "osm_name": "海纳苑4幢（理学部大楼）",
+  "iou": 0.367,
+  "distance_m": 17.0
+ },
+ "w703251463": {
+  "name": "海纳苑3幢（心理大楼）",
+  "floors": 6,
+  "confidence": "high",
+  "fid": 1008622,
+  "osm_name": "海纳苑3幢（心理系）",
+  "iou": 0.355,
+  "distance_m": 14.6
+ },
+ "w614260756": {
+  "name": "尧坤楼（学生服务中心楼）",
+  "floors": 5,
+  "confidence": "high",
+  "fid": 1008635,
+  "osm_name": "学生服务中心",
+  "iou": 0.425,
+  "distance_m": 16.8
+ },
+ "w529029530": {
+  "name": "求是大讲堂",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 1008673,
+  "osm_name": "求是大讲堂",
+  "iou": 0.409,
+  "distance_m": 29.6
+ },
+ "w703251443": {
+  "name": "成均苑9幢（公管大楼）",
+  "floors": 10,
+  "confidence": "high",
+  "fid": 1008615,
+  "osm_name": "公共管理学院",
+  "iou": 0.134,
+  "distance_m": 26.7
+ },
+ "w703251439": {
+  "name": "成均苑2幢（马院大楼）",
+  "floors": 7,
+  "confidence": "high",
+  "fid": 1007811,
+  "osm_name": "马克思主义学院",
+  "iou": 0.211,
+  "distance_m": 21.3
+ },
+ "w703248095": {
+  "name": "留学生行政办公楼",
+  "floors": 4,
+  "confidence": "high",
+  "fid": 110866,
+  "osm_name": "留学生行政楼",
+  "iou": 0.227,
+  "distance_m": 15.3
+ },
+ "w161417065": {
+  "name": "亚运比赛馆",
+  "floors": 3,
+  "confidence": "medium",
+  "fid": 790,
+  "osm_name": "体育馆",
+  "iou": 0.873,
+  "distance_m": 4.9,
+  "conflict_osm_levels": 1,
+  "osm_height": "14"
+ },
+ "w161417081": {
+  "name": "风雨操场",
+  "floors": 2,
+  "confidence": "medium",
+  "fid": 795,
+  "osm_name": "风雨操场",
+  "iou": 0.806,
+  "distance_m": 5.6,
+  "conflict_osm_levels": 3,
+  "osm_height": "20"
+ },
+ "w237812466": {
+  "name": "图书信息A楼（基础图书馆）",
+  "floors": 6,
+  "confidence": "medium",
+  "fid": 908,
+  "osm_name": "浙江大学基础图书馆",
+  "iou": 0.713,
+  "distance_m": 3.8,
+  "conflict_osm_levels": 4,
+  "osm_height": "16"
+ },
+ "w504974815": {
+  "name": "农生环大楼C座（农业生命环境学部、交叉平台）",
+  "floors": 14,
+  "confidence": "medium",
+  "fid": 899,
+  "osm_name": "",
+  "iou": 0.215,
+  "distance_m": 23.8
+ },
+ "w232500959": {
+  "name": "东六教学楼",
+  "floors": 5,
+  "confidence": "medium",
+  "fid": 970,
+  "osm_name": "东6东7教学楼",
+  "iou": 0.442,
+  "distance_m": 31.4
+ },
+ "w237812469": {
+  "name": "西部发展研究院大楼",
+  "floors": 16,
+  "confidence": "medium",
+  "fid": 971,
+  "osm_name": "圆正·启真酒店",
+  "iou": 0.477,
+  "distance_m": 10.8
+ },
+ "w161325315": {
+  "name": "东一教学楼",
+  "floors": 6,
+  "confidence": "medium",
+  "fid": 1015,
+  "osm_name": "东1教学楼",
+  "iou": 0.504,
+  "distance_m": 5.2,
+  "conflict_osm_levels": 5,
+  "osm_height": "16"
+ },
+ "w232499325": {
+  "name": "紫金港剧场",
+  "floors": 4,
+  "confidence": "medium",
+  "fid": 1012,
+  "osm_name": "小剧场A座",
+  "iou": 0.394,
+  "distance_m": 23.9
+ },
+ "w237808500": {
+  "name": "紫金港剧场",
+  "floors": 4,
+  "confidence": "medium",
+  "fid": 1012,
+  "osm_name": "小剧场B座",
+  "iou": 0.235,
+  "distance_m": 15.4,
+  "conflict_osm_levels": 5
+ },
+ "w411343683": {
+  "name": "月牙楼",
+  "floors": 8,
+  "confidence": "medium",
+  "fid": 1013,
+  "osm_name": "月牙楼",
+  "iou": 0.613,
+  "distance_m": 18.8,
+  "conflict_osm_levels": 5
+ },
+ "r19301440": {
+  "name": "成均苑3幢（创B大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1008610,
+  "osm_name": "文科组团大楼",
+  "iou": 0.365,
+  "distance_m": 26.3,
+  "outer_ways": [
+   "w703251435",
+   "w703251436"
+  ]
+ },
+ "w703251464": {
+  "name": "海纳苑5-7幢（化学大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1008624,
+  "osm_name": "海纳苑7幢",
+  "iou": 0.063,
+  "distance_m": 11.9
+ },
+ "w1122290580": {
+  "name": "海纳苑5-7幢（化学大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1008624,
+  "osm_name": "海纳苑5幢",
+  "iou": 0.0,
+  "distance_m": 82.1
+ },
+ "w1122290581": {
+  "name": "海纳苑5-7幢（化学大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1008624,
+  "osm_name": "海纳苑6幢",
+  "iou": 0.0,
+  "distance_m": 32.8
+ },
+ "w1112646409": {
+  "name": "观通楼（农科教大楼）",
+  "floors": 6,
+  "confidence": "medium",
+  "fid": 1008660,
+  "osm_name": "新农村发展研究院",
+  "iou": 0.587,
+  "distance_m": 16.1
+ },
+ "w1502850910": {
+  "name": "西区动物中心A座",
+  "floors": 5,
+  "confidence": "medium",
+  "fid": 1008654,
+  "osm_name": "",
+  "iou": 0.373,
+  "distance_m": 17.5
+ },
+ "w1502850912": {
+  "name": "西区动物中心D座",
+  "floors": 5,
+  "confidence": "medium",
+  "fid": 1008655,
+  "osm_name": "",
+  "iou": 0.285,
+  "distance_m": 14.5
+ },
+ "w703251447": {
+  "name": "成均苑8幢（创A大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1008616,
+  "osm_name": "科意大楼-财务核算中心",
+  "iou": 0.199,
+  "distance_m": 36.8
+ },
+ "w1410577279": {
+  "name": "和同苑1-5幢（化工大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1038643,
+  "osm_name": "和同苑4/5幢",
+  "iou": 0.218,
+  "distance_m": 25.2
+ },
+ "w1125378161": {
+  "name": "和同苑1-5幢（化工大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1038643,
+  "osm_name": "和同苑1/2幢",
+  "iou": 0.031,
+  "distance_m": 56.4
+ },
+ "w1410577280": {
+  "name": "和同苑1-5幢（化工大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1038643,
+  "osm_name": "永谦大楼",
+  "iou": 0.043,
+  "distance_m": 43.6
+ },
+ "w1125378162": {
+  "name": "和同苑9幢10幢（材料大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1018644,
+  "osm_name": "材料科学与工程学院",
+  "iou": 0.201,
+  "distance_m": 41.0
+ },
+ "w1125378163": {
+  "name": "和同苑6-8幢（高分子大楼）",
+  "floors": 6,
+  "confidence": "medium",
+  "fid": 1038644,
+  "osm_name": "高分子大楼",
+  "iou": 0.324,
+  "distance_m": 16.8
+ },
+ "w1410577278": {
+  "name": "和同苑6-8幢（高分子大楼）",
+  "floors": 6,
+  "confidence": "medium",
+  "fid": 1038644,
+  "osm_name": "和同苑6/7幢",
+  "iou": 0.001,
+  "distance_m": 56.7
+ },
+ "w703251450": {
+  "name": "成章楼（管院大楼）",
+  "floors": 12,
+  "confidence": "medium",
+  "fid": 1018619,
+  "osm_name": "管理学院",
+  "iou": 0.116,
+  "distance_m": 58.7
+ },
+ "w652569974": {
+  "name": "小白楼",
+  "floors": 2,
+  "confidence": "medium",
+  "fid": 70000030,
+  "osm_name": "",
+  "iou": 0.384,
+  "distance_m": 12.7
+ },
+ "w1112646413": {
+  "name": "开物苑（机械学院1幢）",
+  "floors": 5,
+  "confidence": "low",
+  "fid": 1008646,
+  "osm_name": "开物苑",
+  "iou": 0.13,
+  "distance_m": 57.6
+ },
+ "w237810389": {
+  "name": "医学科研楼",
+  "floors": 8,
+  "confidence": "low",
+  "fid": 6024,
+  "osm_name": "浙江大学医学院",
+  "iou": 0.425,
+  "distance_m": 28.3
+ }
+}

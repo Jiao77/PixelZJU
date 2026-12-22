@@ -1,0 +1,14 @@
+{
+  "name": "pixelzju",
+  "license": "MIT",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node v2/build.mjs",
+    "start": "node server.mjs",
+    "test": "node --test room.test.mjs"
+  },
+  "dependencies": { "ws": "8.23.4" }
+}

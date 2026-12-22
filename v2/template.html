@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>像素浙大 · 多人漫游</title>
+<meta name="description" content="和朋友一起漫游像素紫金港。沿路骑车、偶遇校园猫、在启真湖畔合影。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2320344b' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffda71' d='M2 6h12v2H2zM5 3h6v2H5z'/%3E%3Cpath fill='%23fff6d7' d='M2 9h2v4H2zm5 0h2v4H7zm5 0h2v4h-2z'/%3E%3C/svg%3E">
+<!-- 地形数据库 © OpenStreetMap contributors，ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
+两处轮廓由 Zhang, Zhao & Long (2025), CMAB，经简化、平移。https://doi.org/10.17632/b4t2wxhn2y.5
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ -->
+<style>
+@font-face{font-family:Pixel;src:url(data:font/woff2;base64,PIXELFONT)}
+@font-face{font-family:Scroll;src:url(data:font/woff;base64,SCROLLFONT)}
+/*STYLE*/
+</style></head>
+<body>
+<canvas id="game" aria-label="像素浙大，紫金港校园漫游"></canvas>
+<div id="turns" aria-hidden="true"><kbd hidden></kbd><kbd hidden></kbd></div>
+<main id="hud">
+  <div class="identity">
+    <div id="brand"><i data-icon="logo"></i>像素浙大</div>
+    <div id="location"><i data-icon="pin"></i>紫金港<span>·</span><span id="area">南大门</span></div>
+    <button id="teamButton" data-count="0" data-room="" data-action="team" title="查看伙伴、换装或创建房间 U"><kbd>U</kbd><span>连接校园…</span></button>
+    <button id="galleryOpen" title="建筑巡游 K"><kbd>K</kbd>看建筑</button>
+    <button id="journal" data-action="journal" title="猫、花与校园巴士 C"><kbd>C</kbd><i></i>校园奇遇</button>
+    <button id="raceOpen" data-action="race" title="骑行挑战 L"><kbd>L</kbd><i></i>早八冲刺</button>
+    <button id="friend" hidden></button>
+    <button id="trip" title="结束路线" hidden></button>
+  </div>
+  <nav>
+    <button data-action="hour" class="key" aria-label="切换时段" data-tip="切换时段 T"><i data-icon="sun"></i></button>
+    <button data-action="music" class="key" aria-label="音乐" data-tip="音乐 N"><i data-icon="mute"></i></button>
+    <button data-action="photo" class="key" aria-label="拍明信片" data-tip="拍明信片 P"><i data-icon="camera"></i></button>
+    <button data-action="book" class="key" aria-label="集章册" data-tip="集章册 J"><i data-icon="book"></i><b id="count">0/6</b></button>
+    <button data-action="help" class="key" aria-label="操作帮助" data-tip="操作帮助 H"><i data-icon="help"></i></button>
+  </nav>
+  <div id="keys"><div><kbd>WASD</kbd>移动</div><div><kbd>Shift</kbd>奔跑</div><div><kbd>空格</kbd>跳跃</div><div><kbd>Q / E</kbd>转向</div><button data-action="bike"><kbd>B</kbd><span>骑车</span></button><div><kbd>F</kbd>互动</div>
+    <button id="assist" data-action="assist" aria-pressed="true" aria-label="道路吸附" title="X 切换道路吸附 · 单键沿路，双键自由移动"><kbd>X</kbd><b>吸附开</b></button>
+  </div>
+  <section id="gallery" tabindex="-1" aria-label="建筑巡游" hidden>
+    <button id="galleryPrev" aria-label="上一站" title="上一站 ←">◀</button>
+    <div aria-live="polite"><span id="viewNumber"></span><span id="viewName"></span><a id="viewSource" target="_blank" rel="noopener noreferrer">实景照片 ↗</a><div id="viewText"></div></div>
+    <button id="galleryNext" aria-label="下一站" title="下一站 →">▶</button>
+    <button id="galleryVisit" title="在这里漫游 Enter">在这里漫游</button>
+    <button id="galleryClose" aria-label="返回原地" title="返回原地 Esc">×</button>
+  </section>
+  <button id="smallmap" data-action="map" aria-label="打开校园地图">
+    <canvas id="mini" width="160" height="136"></canvas>
+    <span class="north">N</span>
+    <span class="mapname"><kbd>M</kbd>校园地图</span>
+  </button>
+  <div id="joy"><span></span></div>
+  <div class="hand"><button class="key" data-action="bike" aria-label="骑车"><i data-icon="bike"></i></button><button class="key" data-action="jump" aria-label="跳跃"><i data-icon="jump"></i></button></div>
+  <button id="act" data-action="interact" hidden><kbd>F</kbd><span></span></button>
+  <div id="busRide" hidden><span></span><button id="skipStop">直达下站</button><button id="alight">下车 <kbd>F</kbd></button></div>
+  <section id="racePanel" aria-label="早八冲刺">
+    <div id="raceInfo"><div><span id="raceName"></span><span id="raceDistance"></span></div><div class="road-meter"><div id="raceProgress"></div></div></div>
+    <button id="raceExit" title="Esc">退出 ×</button>
+    <div id="raceBoard">
+      <div><span id="raceScore"></span><span id="raceCue"></span></div>
+      <div id="raceBar"><span></span><i id="raceCursor"></i></div>
+      <button id="raceHit"><kbd>空格</kbd> 冲刺</button>
+    </div>
+  </section>
+  <button id="fly" title="全校鸟瞰 G"><kbd>G</kbd><span>全校鸟瞰</span></button>
+  <div id="aerial-note">拖动平移 · 缩放查看楼群 · 双击地面前往</div>
+  <div id="notice" role="status" hidden></div>
+</main>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a>
+<dialog id="window">
+  <header><h2></h2><button data-action="close" aria-label="关闭">×</button></header>
+  <section id="content"></section>
+</dialog>
+<div id="wait">正在走进紫金港…</div>
+<script>/*CODE*/</script>
+<!--LICENSES-->
+</body></html>

@@ -1,0 +1,69 @@
+.atlas #mapbox .matePin{background:var(--navy);color:#fff7d5;border-color:#fff8df;max-width:10em;overflow:hidden;text-overflow:ellipsis}
+.atlas #mapbox .matePin:before{position:static;display:inline-block;transform:none;content:"";width:9px;height:9px;background:var(--coat);border:1px solid white;margin-right:5px}
+.atlas #mapbox .matePin:hover{background:#305c76}
+#teamButton{display:flex;align-items:center;gap:7px;color:var(--navy);background:#9fddff;clip-path:var(--cut);padding:5px 11px 7px;font-size:16px}
+#teamButton kbd{background:#203c61;color:#cdebff;box-shadow:0 2px #608ab8}
+#teamButton:hover{background:#c3f5ff}
+#teamButton:not([data-count="0"]) span:before{content:"";display:inline-block;background:#209864;border:2px solid #155645;width:6px;height:6px;margin-right:6px}
+body:is(.viewing,.flying) #teamButton{display:none}
+#window[data-type="team"]{width:min(518px,94vw)}
+#window[data-type="team"] #content{font-size:17px;line-height:1.4}
+#window[data-type="team"] input{border:2px solid #667386;background:#fffef4;color:var(--navy);min-width:0;width:100%;font:inherit;padding:8px 10px;user-select:text;border-radius:3px;box-shadow:inset 0 3px #e3ddc7}
+#window[data-type="team"] input:focus{outline:2px solid #258cc3}
+#window[data-type="team"] #content button{border:2px solid var(--navy);border-radius:4px;background:#ffe195;padding:5px 9px;box-shadow:0 2px var(--navy),inset 0 -3px #0002;white-space:nowrap}
+#window[data-type="team"] #content button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#window[data-type="team"] #content button:active{transform:translateY(2px);box-shadow:none}
+#window[data-type="team"] #content :disabled{opacity:.6;cursor:wait}
+#roles{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+#window[data-type="team"] #roles button.outfit{min-width:0;padding:2px 0 8px;background:#f8ebc8;box-shadow:inset 0 -6px var(--accent);border-color:#e1c895}
+#window[data-type="team"] #roles button[aria-pressed="true"]{background:#a8e6fa;border-color:var(--navy);transform:translateY(-4px);box-shadow:inset 0 -6px var(--accent),0 3px var(--navy)}
+.outfit canvas{display:block;width:100%}
+.nickname,.joinLine,.selfRow,.roomHead,.mate{display:flex;align-items:center;gap:10px}
+.nickname{white-space:nowrap;margin:10px 0}
+.joinLine{margin-top:12px}
+.campusActions{display:flex;justify-content:center;gap:10px}
+.campusActions:has(button:not([hidden])){margin:12px 0 15px}
+#mates{max-height:min(24dvh,182px);overflow-y:auto;overscroll-behavior:contain}
+#mates:has(>:nth-child(10)){max-height:min(19dvh,126px);scrollbar-gutter:stable}
+#mates:has(>:nth-child(10)) .mate{content-visibility:auto;contain-intrinsic-block-size:auto 43px}
+#window[data-type="team"] #content :is(#createRoom,.meet){background:#89e6c7}
+#joinCode{letter-spacing:3px;text-align:center}
+#window[data-type="team"] #content :is(#createRoom,#joinRoom){padding:8px 15px}
+#roomStatus:not(:empty){font-size:15px;color:#9e4134;margin:10px 0;text-align:center}
+.roomTip{margin-top:14px;text-align:center;color:#56636e;font-size:14px}
+.roomHead{margin-bottom:10px}
+#roomCode{font-size:26px;letter-spacing:3px;flex:1;user-select:text;color:#124e77}
+#window[data-type="team"] #content #leaveRoom{background:#ffd2be}
+.selfRow{border-top:2px dashed #d8bd84;padding:8px 0 10px}
+.selfRow span{background:#c6eadc;padding:1px 5px;font-size:13px}
+.selfRow small{margin-left:auto}
+.selfRow small,.mate small{font-size:14px;color:#446078}
+.mate{padding:7px 0 7px 5px;border-top:2px solid #eddaaa}
+.mate i{width:13px;height:13px;border:2px solid var(--navy)}
+.mate div{flex:1;min-width:0}
+.mate small,.mate b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#window[data-type="team"] h3{border-top:2px dashed #d8bd84;font-size:17px;padding-top:11px;margin:15px 0 8px}
+#totalSteps{color:#236d62;float:right}
+#phrases,#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:15px}
+#window[data-type="team"] #phrases button{background:#c9e8ff;text-align:left;padding:6px}
+#phrases kbd{background:var(--navy);box-shadow:none;color:white;margin-right:7px}
+#steps span{color:#626870;text-align:center;padding:5px 0;background:#eee5c9}
+#steps .lit{background:#ffda70;color:#714519}
+@media(pointer:coarse),(max-width:730px){
+ #teamButton{padding:4px 9px;font-size:14px}
+ #teamButton kbd,#phrases kbd{display:none}
+}
+@media(max-width:510px){
+ #window[data-type="team"] #content{font-size:15px;padding:14px 12px}
+ #window[data-type="team"] #content button{padding:6px}
+ #roles{gap:3px}
+ #roomCode{font-size:21px;letter-spacing:1px}
+ #phrases,#steps{font-size:14px;gap:6px}
+ #window[data-type="team"] #phrases button{text-align:center;padding:7px 1px}
+ .roomHead,.mate,.selfRow,.joinLine{gap:5px}
+ #window[data-type="team"] #content :is(#createRoom,#joinRoom){padding:8px 6px}
+ #window[data-type="team"] #joinCode{padding-inline:4px;letter-spacing:1px}
+ .mate i{width:9px;height:9px}
+ .selfRow small,.mate small{font-size:12px}
+}
+@media(max-width:365px){#phrases,#steps{grid-template-columns:repeat(2,1fr)}.roomHead{flex-wrap:wrap}.selfRow small{max-width:6em}}
