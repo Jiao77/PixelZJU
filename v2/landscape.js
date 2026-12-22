@@ -2,6 +2,7 @@ import * as T from 'three'
 import {canvas,texture,drawPath,rnd,pick} from './world.js'
 import {pavement} from './pavement.js'
 import {meadow,details} from './terrain.js'
+import {layouts} from './sports.js'
 
 function fill(c,path,color){c.fillStyle=color;c.fill(path,'evenodd')}
 function edge(c,path,w,color){c.strokeStyle=color;c.lineWidth=w;c.stroke(path)}
@@ -13,35 +14,100 @@ function shore(c,shape,lake,yq){
   for(const [w,tint] of [[28,'#46bbce66'],[17,'#43d2ce55'],[9,'#78dec567'],[4,'#a7ecd0a8']])edge(c,shape,w*band,tint)
   c.restore()
 }
-function field(c,kind,p,shape=drawPath(p)){
-  const r=p[0]
-  const turf=kind==='soccer',track=kind==='running'
-  const base=turf?'#74bd56':track?'#dc7751':kind==='basketball'?'#519c98':'#54aebb'
-  fill(c,shape,base)
-  edge(c,shape,.85,'#fff2c7')
-  if(track){
-    c.save();c.clip(shape,'evenodd')
-    for(let i=1;i<6;i++){edge(c,shape,2*(7-i)*1.28,'#f1b695');edge(c,shape,2*(7-i)*1.28-.8,base)}
-    c.restore();return
+const fieldColors={soccer:'#70b948',basketball:'#357f81',tennis:'#327f80',volleyball:'#327f80',running:'#cf5d46',shooting:'#598e71'}
+function oval(rz,rx=rz*5/6){
+  const path=new Path2D()
+  path.ellipse(83,100,rx,rz,0,Math.PI*.5,Math.PI*1.5)
+  path.ellipse(237,100,rx,rz,0,-Math.PI*.5,Math.PI*.5)
+  path.closePath()
+  return path
+}
+const lanes=Array.from({length:9},(_,i)=>oval(96-i*2.4))
+const track=oval(100,83),hollowTrack=new Path2D(track)
+hollowTrack.addPath(oval(73,73*.83))
+// 与漫游场地共用 320 × 200 的局部坐标，按单块场地在屏幕上的尺寸取舍细线。
+function markings(c,{kind,half,straight,rings},scale){
+  const line=(x,y,u,v)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+  const arc=(x,y,r,a=0,b=Math.PI*2)=>{c.beginPath();c.arc(x,y,r,a,b);c.stroke()}
+  const paint=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+  const soccer=kind==='soccer',basket=kind==='basketball'
+  c.strokeStyle='#fffbe7'
+  if(kind==='running'){
+    if(!straight)fill(c,rings.length>1?hollowTrack:track,fieldColors.running)
+    const spacing=straight?24:2.4,px=spacing*scale
+    const step=px>=2?1:px>=1?2:4
+    c.lineWidth=Math.max(.66,.8/scale)
+    for(let i=0;i<=8;i+=step){
+      if(straight)line(0,4+i*spacing,320,4+i*spacing)
+      else c.stroke(lanes[i])
+    }
+    if(straight){
+      c.lineWidth=.95
+      for(const x of [16,304])line(x,4,x,196)
+    }else if(step===1)for(const x of [83,237]){line(x,4,x,23.2);line(x,176.8,x,196)}
+    return
   }
-  let rot=0,m=0
-  for(let i=0;i<r.length;i+=2){
-    const dx=r[(i+2)%r.length]-r[i],dz=r[(i+3)%r.length]-r[i+1]
-    if(dx*dx+dz*dz>m){rot=Math.atan2(dz,dx);m=dx*dx+dz*dz}
+  c.lineWidth=Math.max(soccer?.88:1.62,.85/scale)
+  if(kind==='shooting'){
+    paint(0,0,28,200,'#b3a287')
+    for(let i=0;i<=6;i++){
+      const y=7+i*31
+      line(25,y,310,y)
+      if(i<6)paint(298,y+8,5,15,'#ffdc98')
+    }
+    return
   }
-  const co=Math.cos(rot),sn=Math.sin(rot),xs=[],zs=[]
-  for(let i=0;i<r.length;i+=2){xs.push(r[i]*co+r[i+1]*sn);zs.push(-r[i]*sn+r[i+1]*co)}
-  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...zs)-Math.min(...zs)
-  c.save();c.clip(shape);c.rotate(rot);c.translate(Math.min(...xs),Math.min(...zs))
-  if(turf)for(let i=0;i<12;i+=2){c.fillStyle='#87c95b';c.fillRect(i*w/12,0,w/12,h)}
-  c.strokeStyle='#fffbe3';c.lineWidth=turf?.8:.46
-  c.strokeRect(1,1,w-2,h-2)
-  c.beginPath();c.moveTo(w/2,1);c.lineTo(w/2,h-1);c.stroke()
-  c.beginPath();c.arc(w/2,h/2,Math.min(w,h)*.133,0,Math.PI*2);c.stroke()
-  for(const side of [0,1]){
-    const x=side?w-1:1,sgn=side?-1:1
-    c.strokeRect(x,h*.21,sgn*w*.15,h*.58)
-    if(turf)c.strokeRect(x,h*.36,sgn*w*.06,h*.28)
+  if(soccer)for(let i=1;i<12;i+=2)paint(6+i*308/12,0,308/12,200,'#83c752')
+  else if(basket)paint(12,16,296,168,'#5ca098')
+  else if(kind==='tennis')paint(20,17,280,166,'#318cbe')
+  else paint(16,18,288,164,'#378fb5')
+  const [x,y]=soccer?[6,6]:basket?[12,16]:kind==='tennis'?[20,17]:[16,18]
+  c.strokeRect(x,y,320-2*x,200-2*y)
+  line(160,y,160,200-y)
+  if(kind==='tennis'){
+    if(scale>=.12){line(20,38,300,38);line(20,162,300,162)}
+    if(scale>=.09){c.strokeRect(85,38,150,124);line(85,100,235,100)}
+  }else if(kind==='volleyball'){
+    if(scale>=.1)for(const x of [112,208])line(x,18,x,182)
+  }else{
+    if(scale>=.12)arc(160,100,soccer?26:19)
+    for(let side=0;side<(half?1:2);side++){
+      c.save()
+      if(side){c.translate(320,0);c.scale(-1,1)}
+      if(soccer){
+        c.strokeRect(6,43,48,114);c.strokeRect(6,74,16,52)
+        if(scale>=.28){
+          arc(37,100,25,-.82,.82);arc(37,100,1.3)
+          arc(6,6,4,0,Math.PI*.5);arc(6,194,4,-Math.PI*.5,0)
+          paint(1,89,5,22,'#d5f5c7');c.strokeRect(1,89,5,22)
+        }
+      }else{
+        paint(12,73,61,54,'#db8356')
+        if(scale>=.14){
+          c.strokeRect(12,73,61,54);arc(73,100,19)
+          arc(28,100,72,-1.42,1.42);line(12,29,39,29);line(12,171,39,171)
+        }
+        if(scale>=.35){line(23,90,23,110);arc(28,100,3)}
+      }
+      c.restore()
+    }
+  }
+}
+function field(c,{path,layout},pixels){
+  const {kind,angle,x0,z0,w,h,n,m,half,backdrop,straight}=layout
+  // 环道按长宽画连续弧线，原始多边形在弯道处的弦会切断外侧分道线。
+  const clip=kind!=='running'||straight
+  if(clip)fill(c,path,fieldColors[kind])
+  if(backdrop)return
+  c.save()
+  if(clip)c.clip(path,'evenodd')
+  c.rotate(angle);c.translate(x0,z0)
+  c.lineCap='butt'
+  const sx=w/n/(half?160:320),sz=h/m/200
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+    c.save();c.translate(i*w/n,j*h/m);c.scale(sx,sz)
+    markings(c,layout,pixels*sz)
+    c.restore()
   }
   c.restore()
 }
@@ -60,7 +126,12 @@ const leaves=[
 ]
 function cartography(data,yq,squares,border,w,h){
   const lots=squares.map(p=>feature(p)),ponds=data.ponds.map(p=>feature(p))
-  const fields=data.sports.map(([kind,p])=>({...feature(p),kind,p}))
+  const fields=[],outerTracks=[]
+  for(const layout of layouts(data.sports)){
+    // 东操场内圈步道沿测绘折线延伸，空心环道覆盖它伸入分道线的部分。
+    const group=layout.kind==='running'&&layout.rings.length>1?outerTracks:fields
+    group.push({...feature(layout.rings),layout})
+  }
   const planned=data.planned.map(([,p])=>feature(p))
   const ways=data.roads.map(([width,kind,coords,,bridge])=>({...feature([coords],false),width,kind,bridge}))
   const buildings=data.buildings.map(b=>{
@@ -80,7 +151,7 @@ function cartography(data,yq,squares,border,w,h){
     fill(a,border,yq?'#91c876':'#97cd69')
     edge(a,border,16,'#d0d5bb');edge(a,border,11,'#919d99')
     for(const plot of planned)if(visible(plot))fill(a,plot.path,'#b6cd88')
-    for(const site of fields)if(visible(site))field(a,site.kind,site.p,site.path)
+    for(const site of fields)if(visible(site))field(a,site,m.d)
     for(const pond of ponds)if(visible(pond))shore(a,pond.path,'#379dbd',yq)
     for(const lot of lots)if(visible(lot))fill(a,lot.path,'#e8d9bd')
     const roads=ways.filter(visible)
@@ -89,6 +160,7 @@ function cartography(data,yq,squares,border,w,h){
     a.setLineDash([3.4,3.8])
     for(const {width,kind,path} of roads)if(kind===2&&width>=6)edge(a,path,.37,'#fbf1c3bb')
     a.setLineDash([])
+    for(const site of outerTracks)if(visible(site))field(a,site,m.d)
     fill(a,frame,'rgba(245,238,205,.66)');edge(a,border,2.5,'#496d62')
     for(const [x,z,k,type] of data.trees){
       if(x<left||x>right||z<top||z>bottom)continue
@@ -150,7 +222,6 @@ export function landscape(scene,data,yq){
     fill(c,shape,'#b6cd88')
     c.setLineDash([6,4]);edge(c,shape,1.9,'#ede2ae');c.setLineDash([])
   }
-  for(const [kind,p] of data.sports)field(c,kind,p)
   const water=canvas(192,192)
   water.fillStyle='#379dbd';water.fillRect(0,0,192,192)
   for(let j=0;j<330;j++){

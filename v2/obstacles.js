@@ -10,8 +10,10 @@ export function sightline(scene,msaa){
     for(const m of [node.material].flat())if(m.isMeshLambertMaterial||m.isMeshBasicMaterial)materials.add(m)
   })
   for(const m of materials){
+    const prepare=m.onBeforeCompile
     m.alphaToCoverage=msaa&&!m.transparent
-    m.onBeforeCompile=shader=>{
+    m.onBeforeCompile=(shader,renderer)=>{
+      prepare.call(m,shader,renderer)
       shader.uniforms.campusFocus=focus
       shader.uniforms.campusAxis=axis
       shader.fragmentShader='uniform vec4 campusFocus; uniform vec3 campusAxis;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
