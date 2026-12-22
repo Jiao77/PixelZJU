@@ -197,6 +197,8 @@ export function play({scene,cam,renderer,world,lights,el}){
     render(0)
   }
   const hud=HUD(world,pos,{
+    // 模型默认朝 +Z（南），地图箭尖默认朝北，画布的正角度为顺时针。
+    get mapAngle(){return Math.PI-(buses.active?buses.active.model:model).rotation.y},
     scene,dress,
     pose(){
       const idle=hud.paused()||flight||gallery.open||document.hidden
@@ -389,7 +391,7 @@ export function play({scene,cam,renderer,world,lights,el}){
     const event=stroll.tick(t,dt,pos,yaw,buses.active||race.active,photo)
     camera()
     const group=hud.team.update(t,dt,cam,pos,photo&&!buses.active?yaw:undefined)
-    hud.update(yaw,event||nearby||station,following?(roads.gold?'循迹中':'沿路中'):null)
+    hud.update(event||nearby||station,following?(roads.gold?'循迹中':'沿路中'):null)
     // 只在明信片这一帧面向镜头，不能把拍照姿势同步回房间。
     const facing=model.rotation.y
     if(group?.length&&!ride)model.rotation.y=yaw

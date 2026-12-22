@@ -81,8 +81,8 @@ function localName(x,z){
   if(nearest>49&&x>1950&&x<2195&&z>1060&&z<1575)return '启真湖畔'
   return title
 }
-function drawArrow(ctx,x,y,yaw){
-  ctx.save();ctx.translate(x,y);ctx.rotate(-yaw)
+function drawArrow(ctx,x,y,angle){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle)
   ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,7);ctx.lineTo(0,4);ctx.lineTo(-7,7);ctx.closePath()
   ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=navy;ctx.stroke()
   ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke()
@@ -174,7 +174,7 @@ export function HUD(world,player,control){
     modal('map','紫金港 · 校园地图')
     const t=control.travel
     const auto=t&&{name:t.name,path:[player.x,player.z,...t.path.slice(t.next)],length:t.remaining}
-    openAtlas({content,atlas,player,team,yaw,places,stamps,route,onRoute:chooseRoute,auto,plan:control.plan,start,
+    openAtlas({content,atlas,player,team,yaw,mapAngle:control.mapAngle,places,stamps,route,onRoute:chooseRoute,auto,plan:control.plan,start,
       go(i){
         win.close()
         chooseRoute(null)
@@ -367,7 +367,7 @@ export function HUD(world,player,control){
     assist.classList.toggle('guided',active==='循迹中')
   }
   let prevArea=''
-  function update(yaw,nearby,active){
+  function update(nearby,active){
     showAssist(active)
     const px=player.x,pz=player.z
     const xx=Math.round(px-160),zz=Math.round(pz-136)
@@ -380,7 +380,7 @@ export function HUD(world,player,control){
     }
     notebook.mini(c,xx,zz)
     team.mini(c,xx,zz)
-    drawArrow(c,(px-xx)/2,(pz-zz)/2,yaw)
+    drawArrow(c,(px-xx)/2,(pz-zz)/2,control.mapAngle)
     let best=Infinity
     places.forEach(({x,z},i)=>{
       const d=Math.hypot(player.x-x,player.z-z)

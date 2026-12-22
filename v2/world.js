@@ -60,6 +60,11 @@ function collision(special){
   }
   for(const b of data.buildings){
     if(b.id==='w519369434'||passage(b))continue
+    if(b.gate){
+      for(const wall of b.gate.walls)index([wall],b.gate.height,0,b.id)
+      index(b.p,b.h,b.gate.height,b.id)
+      continue
+    }
     index(b.n==='基础图书馆'?readingRooms:b.p,b.h,0,b.id)
   }
   for(const [x,z] of colonnade)index([[x-.94,z-.94,x+.94,z-.94,x+.94,z+.94,x-.94,z+.94]],15.6)

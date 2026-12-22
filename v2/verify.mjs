@@ -37,6 +37,18 @@ const js=await build({stdin:{contents:`
   if(!sim.can(1818.7,1181.6)||!sim.can(1956,915))invalid.push('连廊底部')
   let samples=0,guided=0
   const roads=steering(data.roads)
+  // 碧峰东门两侧仍是实墙，沿路单键进出时不能在门槛处脱离路网。
+  if(sim.can(1559,542)||sim.can(1562,559)||!sim.blocked(1560.5,549.9,5))invalid.push('碧峰东门墙体')
+  let gate={x:1577,z:547.3}
+  for(const dx of [-1,1]){
+    roads.reset()
+    for(let i=0;i<110;i++){
+      const p=roads.step(gate,dx,0,Math.PI/4,.35)
+      if(!p||!sim.can(p.x,p.z)){badRoute.push(['碧峰东门',gate]);break}
+      gate=p
+    }
+    if(dx<0?gate.x>1541:gate.x<1576)badRoute.push(['碧峰东门未穿过',gate])
+  }
   for(const r of routes){
     let failed=false
     const path=r.path

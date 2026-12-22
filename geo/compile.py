@@ -11,6 +11,7 @@ random.seed(1897)
 floors=json.loads((root/'official/floors.json').read_text())
 bldg=[];water=[];paths=[];fields=[];pads=[];roads=[];lines=[];build=[];channels=[]
 features=[];nodes=[]
+bifeng_passage='w478767321'
 names={'w161322492':'大食堂','w161324040':'图书信息C楼','w237812466':'基础图书馆','w237810389':'医学院','w255623995':'蒙民伟楼','w322644189':'艺术与考古博物馆','w703251450':'成章楼（管院）','w1073555298':'海洋与计算中心','w1112646412':'银泉餐厅','w519369434':'南大门','w519369449':'游泳馆','w161417065':'体育馆','w322445520':'亚运比赛馆','w504974815':'农生环C座','w237812468':'校医院','w232499325':'小剧场A座','w1502850910':'西区动物中心B座','w1502850911':'西区动物中心C座','w703251448':'成章楼北楼','w703251449':'成章楼西楼','w703251440':'成均苑 · 传媒学院','w703251437':'成均苑 · 人文学院','w703251442':'成均苑 · 经济学院','w703251443':'成均苑 · 公管学院','w703251444':'成均苑 · 教育学院'}
 street_names={322220203:'天目路',519369436:'西溪路',519369437:'建德路',519369441:'玉泉路',1183620478:'华家池路',652569973:'遵义西路',519369440:'尚亭桥',519369442:'知聪桥',1073555296:'有质桥',1032412953:'知至桥',519369446:'思睿桥',1032412951:'和同桥',1032412949:'新之桥',519369444:'观通桥',1280073134:'求是大道',1280073135:'求是大道'}
 def addfeature(key,props,g):
@@ -45,10 +46,17 @@ def building(key,t,g,source):
     for p in parts(g):
         if p.area<5:continue
         data={'id':key,'p':poly(p.simplify(.23)),'h':round(h,1),'f':lev,'n':n,'type':typ,'src':src,'s':source}
+        if key=='w306107363':
+            # 碧峰东门沿穿楼道路留出八米宽的门洞，楼上仍用完整轮廓。
+            opening=osm[bifeng_passage][1].buffer(4,cap_style='square')
+            walls=[poly(w)[0] for w in parts(p.difference(opening))]
+            assert len(walls)==2, '碧峰东门应将底层分为两侧墙体'
+            data['gate']={'height':4,'walls':walls}
         build.append(p);bldg.append(data)
 def addroad(key,t,g,source):
     k=t['highway']
-    if t.get('tunnel') not in [None,'no'] or float(t.get('layer',0))<0 or t.get('bridge')=='abandoned':return
+    if t.get('tunnel') not in [None,'no'] and key!=bifeng_passage:return
+    if float(t.get('layer',0))<0 or t.get('bridge')=='abandoned':return
     if k in ('construction','proposed','elevator','platform','trunk_link','trunk'):return
     oneway=t.get('oneway')=='yes'
     width=number(t['width']) if t.get('width') else {'footway':2.6,'path':2,'steps':3,'cycleway':3.2,'service':5,'pedestrian':5,'track':3.5,'residential':6,'tertiary':9,'secondary':10}.get(k,5.6 if oneway else 9)

@@ -59,9 +59,9 @@ function facade(i){
   return new T.MeshLambertMaterial({map,emissiveMap,emissive:0xffcb82,emissiveIntensity:0,side:T.DoubleSide})
 }
 // 每一立面按边长分窗。屋顶直接对含内院的多边形剖分，保证楼与楼之间的夹道可见。
-function shell(b,kind){
+function shell(b,kind,bottom){
   const xyz=[],normal=[],uv=[],index=[],g=new T.BufferGeometry()
-  const h=b.h,levels=Math.max(1,Math.min(b.f,Math.round(h/2.7)))
+  const h=b.h,levels=Math.max(1,Math.min(b.f,Math.round((h-bottom)/2.7)))
   const rings=b.p.map(r=>{
     const v=[]
     for(let i=0;i<r.length;i+=2)v.push(new T.Vector2(r[i],r[i+1]))
@@ -77,7 +77,7 @@ function shell(b,kind){
       if(length<.02)continue
       const nx=(a.y-v.y)/length,nz=(v.x-a.x)/length
       const count=Math.max(1,Math.round(length/(kind===3?4.2:5.55))),start=xyz.length/3
-      xyz.push(a.x,0,a.y,v.x,0,v.y,v.x,h,v.y,a.x,h,a.y)
+      xyz.push(a.x,bottom,a.y,v.x,bottom,v.y,v.x,h,v.y,a.x,h,a.y)
       uv.push(0,0,count,0,count,levels,0,levels)
       for(let j=0;j<4;j++)normal.push(nx,0,nz)
       index.push(start,start+1,start+2,start,start+2,start+3)
@@ -152,16 +152,26 @@ export function structures(scene,batch,physical){
       list.push(entry)
       continue
     }
-    const kind=style(b),{g,front}=shell(b,kind),mesh=new T.Mesh(g,[facades[kind],roofs[kind]])
+    const bottom=b.gate?b.gate.height+.18:0
+    const kind=style(b),{g,front}=shell(b,kind,bottom),mesh=new T.Mesh(g,[facades[kind],roofs[kind]])
     mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
     const [x,z]=b.c
     // 普通楼的门、屋檐和设备跟随各自的楼体切换，避免让遮挡人物的屋顶悬在半空。
     let sign
     mesh.add(craft.make(b,(_,tools)=>{
+      if(b.gate){
+        const {walls,height}=b.gate
+        for(const wall of walls)tools.slab([wall],0,height,'#d5b189')
+        tools.slab(b.p,height,bottom,'#795345')
+        tools.sign('碧峰学园',1565.4,bottom+.6,549.1,7.8,1.45,1.73,'#fff4cd','#264c55')
+      }
       if(front&&b.n&&b.s!=='CMAB'&&b.h>6&&!b.n.includes('在建'))sign=label(mesh,b,front,tools.box)
       details(b,kind,mesh,tools.box)
     }))
-    const base=craft.make(b,(b,{slab})=>slab(b.p,0,.48,'#737e82','#b0b7b2'))
+    const base=craft.make(b,(b,{slab})=>{
+      if(b.gate)for(const wall of b.gate.walls)slab([wall],0,.48,'#737e82','#b0b7b2')
+      else slab(b.p,0,.48,'#737e82','#b0b7b2')
+    })
     scene.add(base)
     list.push({x,z,mesh,base,id:b.id,sign,r:g.boundingSphere.radius})
   }
@@ -173,7 +183,7 @@ export function structures(scene,batch,physical){
       const w=Math.hypot(x0-x1,z0-z1),a=Math.atan2(z0-z1,x1-x0)
       if(w<1.15)continue
       box((x0+x1)/2,b.h+.09,(z0+z1)/2,w+.23,.52,.64,palette[kind][2],a)
-      if(w>7&&b.h>9)box((x0+x1)/2,.5,(z0+z1)/2,w,.99,.34,'#ad9c8d',a)
+      if(!b.gate&&w>7&&b.h>9)box((x0+x1)/2,.5,(z0+z1)/2,w,.99,.34,'#ad9c8d',a)
       if(kind===4&&w>8)for(let j=0;j<4;j++){
         box((x0+x1)/2,b.h+.16+j*.32,(z0+z1)/2,w+.42,.29,1.35-j*.3,j===0?'#773c2c':'#455967',a)
       }

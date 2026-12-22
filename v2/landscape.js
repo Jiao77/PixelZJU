@@ -120,7 +120,7 @@ export function landscape(scene){
   }
   for(const [n,p] of data.planned){a.setLineDash([7,5]);edge(a,drawPath(p),2.3,'#a78052');a.setLineDash([])}
   for(const b of data.buildings){
-    const path=drawPath(b.p),dorm=/舍|幢|学园/.test(b.n),spec=/教学|图书|体育|博物|大讲堂|月牙|大门/.test(b.n)
+    const path=drawPath(b.gate?b.gate.walls:b.p),dorm=/舍|幢|学园/.test(b.n),spec=/教学|图书|体育|博物|大讲堂|月牙|大门/.test(b.n)
     a.save();a.translate(2,4);fill(a,path,'#54705198');a.restore()
     fill(a,path,b.n.includes('在建')?'#bdbdab':spec?'#fff0c2':dorm?'#dd9270':b.c[0]<1500?'#e3a579':'#f3ce98')
     edge(a,path,1.7,spec?'#7a5346':'#8f6853')

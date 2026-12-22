@@ -58,7 +58,7 @@ const districts=[
 ]
 const outlines=data.buildings.map(b=>{
   const path=new Path2D()
-  for(const ring of b.p){
+  for(const ring of b.gate?b.gate.walls:b.p){
     path.moveTo(ring[0],ring[1])
     for(let i=2;i<ring.length;i+=2)path.lineTo(ring[i],ring[i+1])
     path.closePath()
@@ -92,7 +92,7 @@ function locationIndex(places){
   return items
 }
 
-export function openAtlas({content,atlas,player,team,yaw,places,stamps,go,route,onRoute,plan,start,auto}){
+export function openAtlas({content,atlas,player,team,yaw,mapAngle,places,stamps,go,route,onRoute,plan,start,auto}){
   const root=document.createElement('div')
   root.className='atlas'
   root.innerHTML='<div id="mapbox">'+
@@ -497,7 +497,7 @@ export function openAtlas({content,atlas,player,team,yaw,places,stamps,go,route,
     }
     // 图钉引线从建筑中心伸出，终点需要盖在这些引线上方。
     if(p?.length)routeMarkers(p)
-    ctx.save();ctx.translate(px,py);ctx.rotate(-yaw)
+    ctx.save();ctx.translate(px,py);ctx.rotate(mapAngle)
     ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,8);ctx.lineTo(0,5);ctx.lineTo(-8,8);ctx.closePath()
     ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.stroke()
     ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
