@@ -51,6 +51,6 @@ npm start
 
 ## 致谢与许可
 
-校园漫游的灵感来自[像素北航](https://hibuaa.com/)。感谢绘制校区手绘图、整理认路帖和校园巴士图的同学。项目使用了 AI 辅助开发。
+感谢绘制校区手绘图、整理认路帖和校园巴士图的同学。项目使用了 AI 辅助开发。
 
 本项目的原创程序代码使用 [MIT 许可](LICENSE)。地图数据库及其衍生数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，沿用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。两个附楼轮廓改编自 Zhang、Zhao 和 Long 的 [CMAB](https://doi.org/10.17632/b4t2wxhn2y.5)，经过简化和平移，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。字体和第三方依赖保留[各自的许可证](licenses/)。更多来源见[资料与许可](v2/README.md#资料与许可)。

@@ -121,4 +121,4 @@ node v2/build.mjs
 - [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) 用于核对校园整体布局。影像提供方包括 Esri、Vantor、Earthstar Geographics 及 GIS 用户社区。各地块影像时相可能不同。
 - [浙大 E 校园地图](https://map.zju.edu.cn/) 用于楼群位置、层数、名称与建设状态核对，参考资料见 `geo/official/sources.md`。校图和学生宿舍管理部门手绘图含斜视透视，未按图上像素量距离。
 - 上课路线与常用地名参考 [CC98《从零开始在紫金港认路》](https://www.cc98.org/topic/6621853) 和浙江大学学生自管会的校区手绘图。未打包论坛路线图片、CAD、PDF、浏览器截图、卫星影像或任何账号数据。
-- 校园漫游玩法参考 [像素北航](https://hibuaa.com/)，模型、动画、交互和循环曲独立制作。Three.js 采用 MIT 许可，Fusion Pixel 和 Ma Shan Zheng 采用 SIL Open Font License 1.1。招牌字体为子集，许可全文见 licenses 文件夹及成品 HTML。
+- Three.js 采用 MIT 许可，Fusion Pixel 和 Ma Shan Zheng 采用 SIL Open Font License 1.1。招牌字体为子集，许可全文见 licenses 文件夹及成品 HTML。
